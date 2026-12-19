@@ -1,0 +1,203 @@
+name: Build and Release unSCAN
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag name (e.g. v0.1)"
+        required: false
+        default: "v0.1"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Run Test Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      - name: Run pytest
+        run: uv run pytest -v
+
+  build-windows-x64:
+    name: Build Windows x64 Installer
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "${{ inputs.tag }}" }
+          if (-not $tag) { $tag = "v0.1" }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build dependencies
+        run: uv sync --group build
+
+      - name: Build Windows app bundle with PyInstaller
+        run: uv run pyinstaller --noconfirm --clean packaging/unscan.spec
+
+      - name: Verify built executable
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/unSCAN/unSCAN.exe")) {
+            throw "Expected dist/unSCAN/unSCAN.exe was not generated"
+          }
+          Get-Item "dist/unSCAN/unSCAN.exe"
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
+          if (-not $iscc) {
+            $candidate = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            if (Test-Path $candidate) { $iscc = $candidate }
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc "/DAppVersion=${{ steps.meta.outputs.tag }}" "packaging/windows/unscan.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem "packaging/output"
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unSCAN-Windows-x64
+          path: packaging/output/*.exe
+          if-no-files-found: error
+
+  build-macos:
+    name: Build macOS (${{ matrix.arch }}) DMG
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            arch: AppleSilicon
+          - runner: macos-15-intel
+            arch: Intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="${{ inputs.tag }}"
+          fi
+          TAG="${TAG:-v0.1}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build dependencies
+        run: uv sync --group build
+
+      - name: Generate macOS .icns icon
+        run: uv run python packaging/build_icns.py
+
+      - name: Build macOS app bundle with PyInstaller
+        run: uv run pyinstaller --noconfirm --clean packaging/unscan.spec
+
+      - name: Package DMG installer
+        run: |
+          chmod +x packaging/macos/create_dmg.sh
+          ./packaging/macos/create_dmg.sh \
+            "dist/unSCAN.app" \
+            "packaging/output/unSCAN-${{ steps.meta.outputs.tag }}-macOS-${{ matrix.arch }}.dmg"
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unSCAN-macOS-${{ matrix.arch }}
+          path: packaging/output/*.dmg
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-windows-x64, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="${{ inputs.tag }}"
+          fi
+          TAG="${TAG:-v0.1}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "unSCAN ${{ steps.meta.outputs.tag }}"
+          body: |
+            ## unSCAN ${{ steps.meta.outputs.tag }}
+
+            双击安装、免配环境的扫描版 PDF 批量 OCR 与 Markdown 转换工具。
+
+            ### 下载说明
+            - **Windows 10 / 11（含 Win11 ARM）**：下载 `unSCAN-${{ steps.meta.outputs.tag }}-Windows-x64-Setup.exe`
+            - **macOS（M系列芯片）**：下载 `unSCAN-${{ steps.meta.outputs.tag }}-macOS-AppleSilicon.dmg`
+            - **macOS（英特尔芯片）**：下载 `unSCAN-${{ steps.meta.outputs.tag }}-macOS-Intel.dmg`
+
+            ### 首次打开提示放行
+            - **Windows**：如遇蓝色 SmartScreen 提示，点「更多信息 → 仍要运行」。
+            - **macOS**：将 `unSCAN.app` 拖入「应用程序」后，在终端执行：
+              ```bash
+              xattr -cr /Applications/unSCAN.app
+              ```
+          files: |
+            release-assets/*

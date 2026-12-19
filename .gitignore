@@ -1,0 +1,28 @@
+# Virtual environments & caches
+.venv/
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+
+# Packaging outputs
+build/
+dist/
+packaging/output/
+packaging/macos/*.icns
+*.dmg
+*.exe
+
+# Private user credentials & runtime logs (NEVER commit!)
+config.json
+logs/
+startup.log
+*.log
+*.tmp
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
