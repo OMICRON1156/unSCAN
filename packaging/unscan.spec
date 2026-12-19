@@ -38,7 +38,6 @@ hiddenimports = [
     "h11",
     "certifi",
     "bs4",
-    "img2pdf",
     "PIL",
     "pymupdf",
     "fitz",
