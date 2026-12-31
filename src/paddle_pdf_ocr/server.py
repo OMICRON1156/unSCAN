@@ -17,11 +17,12 @@ from pathlib import Path
 from typing import Any, Callable
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from . import GITHUB_URL
 from .config import resource_root
 from .core.ocr_client import test_token_connection
 from .core.pipeline import QueueManager
@@ -39,7 +40,35 @@ ASSETS_DIR = resource_root() / "assets"
 
 
 class ThemeRequest(BaseModel):
-    theme: str
+    theme: str | None = None
+    accent_color: str | None = None
+
+
+class AppearanceRequest(BaseModel):
+    acrylic_enabled: bool | None = None
+    acrylic_tint_opacity_light: float | None = None
+    acrylic_tint_opacity_dark: float | None = None
+    bloom_opacity: float | None = None
+    reset: bool = False
+
+
+class WindowPrefsRequest(BaseModel):
+    close_action: str | None = None
+    tray_notifications: bool | None = None
+    width: int | None = None
+    height: int | None = None
+
+
+class RestoreSessionRequest(BaseModel):
+    auto_start: bool = False
+
+
+class UpdatePrefsRequest(BaseModel):
+    auto_check_updates: bool
+
+
+class ExternalUrlRequest(BaseModel):
+    url: str
 
 
 class OptionsRequest(BaseModel):
@@ -120,20 +149,34 @@ def create_app(
     file_picker: Callable[[], list[str]] | None = None,
     folder_picker: Callable[[], str] | None = None,
     theme_change_cb: Callable[[str], None] | None = None,
+    appearance_change_cb: Callable[[dict[str, Any]], None] | None = None,
+    show_window_cb: Callable[[], None] | None = None,
+    enable_startup_update_check: bool = False,
 ) -> FastAPI:
     qm = manager or QueueManager()
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        watcher = asyncio.create_task(qm.run_midnight_watcher(poll_seconds=30.0))
+        watcher = asyncio.create_task(qm.run_midnight_watcher(poll_seconds=15.0))
+        update_task: asyncio.Task[Any] | None = None
+        if enable_startup_update_check and qm.config.auto_check_updates:
+            async def _startup_check() -> None:
+                await asyncio.sleep(1.5)
+                await qm.check_for_updates(silent=True)
+
+            update_task = asyncio.create_task(_startup_check())
         try:
             yield
         finally:
             watcher.cancel()
-            try:
-                await watcher
-            except asyncio.CancelledError:
-                pass
+            if update_task is not None:
+                update_task.cancel()
+            for task in (watcher, update_task):
+                if task is not None:
+                    try:
+                        await task
+                    except asyncio.CancelledError:
+                        pass
 
     app = FastAPI(
         title="unSCAN",
@@ -145,6 +188,8 @@ def create_app(
     app.state.file_picker = file_picker or _pick_files_tkinter
     app.state.folder_picker = folder_picker or _pick_folder_tkinter
     app.state.theme_change_cb = theme_change_cb
+    app.state.appearance_change_cb = appearance_change_cb
+    app.state.show_window_cb = show_window_cb
 
     @app.middleware("http")
     async def disable_local_asset_cache(request, call_next):
@@ -210,13 +255,67 @@ def create_app(
 
     @app.post("/api/theme")
     async def update_theme(req: ThemeRequest) -> dict[str, Any]:
-        theme = qm.set_theme(req.theme)
-        if app.state.theme_change_cb:
+        theme = qm.config.theme
+        if req.theme is not None:
+            theme = qm.set_theme(req.theme)
+            if app.state.theme_change_cb:
+                try:
+                    app.state.theme_change_cb(theme)
+                except Exception:
+                    pass
+        accent = qm.config.accent_color
+        if req.accent_color is not None:
+            accent = qm.set_accent_color(req.accent_color)
+        return {"ok": True, "theme": theme, "accent_color": accent, "snapshot": qm.snapshot()}
+
+    @app.post("/api/appearance")
+    async def update_appearance(req: AppearanceRequest) -> dict[str, Any]:
+        patch = {
+            k: v
+            for k, v in req.model_dump().items()
+            if k != "reset" and v is not None
+        }
+        appearance = qm.update_appearance(patch, reset=req.reset)
+        if app.state.appearance_change_cb:
             try:
-                app.state.theme_change_cb(theme)
+                app.state.appearance_change_cb(appearance.to_dict())
             except Exception:
                 pass
-        return {"ok": True, "theme": theme}
+        return {"ok": True, "appearance": appearance.to_dict(), "snapshot": qm.snapshot()}
+
+    @app.post("/api/window/prefs")
+    async def update_window_prefs(req: WindowPrefsRequest) -> dict[str, Any]:
+        patch = {k: v for k, v in req.model_dump().items() if v is not None}
+        win = qm.update_window_prefs(patch)
+        return {"ok": True, "window": win.to_dict(), "snapshot": qm.snapshot()}
+
+    @app.post("/api/window/show")
+    async def show_window() -> dict[str, Any]:
+        if app.state.show_window_cb:
+            try:
+                app.state.show_window_cb()
+            except Exception:
+                pass
+        return {"ok": True}
+
+    @app.post("/api/updates/check")
+    async def check_updates() -> dict[str, Any]:
+        info = await qm.check_for_updates(silent=False)
+        return {"ok": info.get("ok", True), "update_info": info, "snapshot": qm.snapshot()}
+
+    @app.post("/api/updates/prefs")
+    async def update_update_prefs(req: UpdatePrefsRequest) -> dict[str, Any]:
+        enabled = qm.set_auto_check_updates(req.auto_check_updates)
+        return {"ok": True, "auto_check_updates": enabled, "snapshot": qm.snapshot()}
+
+    @app.post("/api/open-external")
+    async def open_external_url(req: ExternalUrlRequest) -> dict[str, Any]:
+        target = (req.url or "").strip()
+        allowed = target == GITHUB_URL or target.startswith(f"{GITHUB_URL}/")
+        if not allowed:
+            raise HTTPException(status_code=400, detail="仅支持打开 unSCAN 官方 GitHub 页面")
+        await asyncio.to_thread(webbrowser.open, target)
+        return {"ok": True}
 
     @app.post("/api/options")
     async def update_options(req: OptionsRequest) -> dict[str, Any]:
@@ -249,29 +348,43 @@ def create_app(
         ok = qm.reset_token(token_id)
         return {"ok": ok, "snapshot": qm.snapshot()}
 
+    @app.post("/api/tokens/reset-all")
+    async def reset_all_tokens() -> dict[str, Any]:
+        count = qm.reset_all_exhausted_tokens()
+        return {"ok": True, "reset_count": count, "snapshot": qm.snapshot()}
+
     @app.post("/api/tokens/{token_id}/test")
     async def test_single_token(token_id: str) -> dict[str, Any]:
         target = next((t for t in qm.token_pool.tokens if t.id == token_id), None)
         if target is None:
-            raise HTTPException(status_code=404, detail="未找到指定令牌")
+            raise HTTPException(status_code=404, detail="未找到指定 API Key")
         ok, status_label, msg = await test_token_connection(target.token)
-        if status_label in ("ready", "invalid", "exhausted"):
-            target.status = status_label  # type: ignore[assignment]
-            target.last_error = "" if ok else msg
-            qm._save_config()
-            qm.broadcast_state()
+        qm.token_pool.apply_probe_result(
+            target.id,
+            ok=ok,
+            status_label=status_label,
+            msg=msg,
+            engine=qm.config.options.engine,
+        )
+        qm._save_config()
+        qm.broadcast_state()
         return {"ok": ok, "status": status_label, "message": msg, "snapshot": qm.snapshot()}
 
     @app.post("/api/tokens/test-all")
     async def test_all_tokens() -> dict[str, Any]:
         tokens = qm.token_pool.tokens
+        engine = qm.config.options.engine
         results = []
         ok_count = 0
         for idx, t in enumerate(tokens, start=1):
             ok, status_label, msg = await test_token_connection(t.token)
-            if status_label in ("ready", "invalid", "exhausted"):
-                t.status = status_label  # type: ignore[assignment]
-                t.last_error = "" if ok else msg
+            qm.token_pool.apply_probe_result(
+                t.id,
+                ok=ok,
+                status_label=status_label,
+                msg=msg,
+                engine=engine,
+            )
             if ok:
                 ok_count += 1
             results.append({"index": idx, "ok": ok, "status": status_label, "message": msg})
@@ -293,9 +406,16 @@ def create_app(
     # ---------------- Session Recovery & Persistent Logs ----------------
 
     @app.post("/api/session/restore")
-    async def restore_session() -> dict[str, Any]:
-        restored = qm.restore_previous_session()
-        return {"ok": True, "restored": restored, "snapshot": qm.snapshot()}
+    async def restore_session(req: RestoreSessionRequest | None = Body(default=None)) -> dict[str, Any]:
+        auto_start = bool(req.auto_start) if req is not None else False
+        restored, started, start_msg = await qm.restore_previous_session_async(auto_start=auto_start)
+        return {
+            "ok": True,
+            "restored": restored,
+            "started": started,
+            "message": start_msg,
+            "snapshot": qm.snapshot(),
+        }
 
     @app.post("/api/session/dismiss")
     async def dismiss_session() -> dict[str, Any]:
@@ -473,7 +593,7 @@ def main() -> None:
             daemon=True,
         ).start()
 
-    app = create_app()
+    app = create_app(enable_startup_update_check=True)
     uvicorn.run(
         app,
         host="127.0.0.1",

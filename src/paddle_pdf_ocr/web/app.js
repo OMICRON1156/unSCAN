@@ -1,19 +1,19 @@
-/* unSCAN (powered by Paddle OCR) - Frontend Controller (Fluent Design 2) */
+/* unSCAN (powered by Paddle OCR) v0.2 - Frontend Controller (Fluent Design 2) */
 
 const ICONS = {
-  doc: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h5.8L15.5 6.7V16a1.5 1.5 0 01-1.5 1.5h-8.5A1.5 1.5 0 014 16V4a1.5 1.5 0 011.5-1.5z"/><path d="M11 2.5v4.5h4.5M7 10.5h6M7 13.5h4.2"/></svg>`,
-  folder: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5A1.5 1.5 0 014 4h3.6l1.7 1.8H16A1.5 1.5 0 0117.5 7.3v7.2A1.5 1.5 0 0116 16H4a1.5 1.5 0 01-1.5-1.5v-9z"/></svg>`,
+  settings: `<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.8"/><path d="M16.2 12.2a1.3 1.3 0 00.26 1.43l.05.05a1.55 1.55 0 01-2.19 2.19l-.05-.05a1.3 1.3 0 00-1.43-.26 1.3 1.3 0 00-.79 1.19v.14a1.55 1.55 0 01-3.1 0v-.07a1.3 1.3 0 00-.85-1.19 1.3 1.3 0 00-1.43.26l-.05.05a1.55 1.55 0 01-2.19-2.19l.05-.05a1.3 1.3 0 00.26-1.43 1.3 1.3 0 00-1.19-.79h-.14a1.55 1.55 0 010-3.1h.07a1.3 1.3 0 001.19-.85 1.3 1.3 0 00-.26-1.43l-.05-.05a1.55 1.55 0 012.19-2.19l.05.05a1.3 1.3 0 001.43.26h.06a1.3 1.3 0 00.79-1.19v-.14a1.55 1.55 0 013.1 0v.07a1.3 1.3 0 00.79 1.19 1.3 1.3 0 001.43-.26l.05-.05a1.55 1.55 0 012.19 2.19l-.05.05a1.3 1.3 0 00-.26 1.43v.06a1.3 1.3 0 001.19.79h.14a1.55 1.55 0 010 3.1h-.07a1.3 1.3 0 00-1.19.79z"/></svg>`,
+  doc: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h5.8L15.5 6.7V16a1.5 1.5 0 01-1.5 1.5h-8.5A1.5 1.5 0 014 16V4a1.5 1.5 0 011.5-1.5z"/><path d="M11 2.5v4.5h4.5M7 10.5h6M7 13.5h4.2"/></svg>`,
+  folder: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5A1.5 1.5 0 014 4h3.6l1.7 1.8H16A1.5 1.5 0 0117.5 7.3v7.2A1.5 1.5 0 0116 16H4a1.5 1.5 0 01-1.5-1.5v-9z"/></svg>`,
+  folderXs: `<svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.8A1.5 1.5 0 014 4.3h3.5l1.6 1.7H16a1.5 1.5 0 011.5 1.5v6.8A1.5 1.5 0 0116 15.8H4a1.5 1.5 0 01-1.5-1.5V5.8z"/></svg>`,
   dropUpload: `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 12.5v18a4 4 0 004 4h12.5" stroke-opacity="0.52"/><path d="M15.5 6.5h10.8l6.2 6.2v15.8a3.5 3.5 0 01-3.5 3.5H15.5a3.5 3.5 0 01-3.5-3.5V10a3.5 3.5 0 013.5-3.5z" fill="currentColor" fill-opacity="0.10"/><path d="M26 6.5V13h6.5"/><path d="M17.5 19h9.5M17.5 23.8h6.2"/></svg>`,
-  key: `<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10H17.5M14.5 10v2.5M17 10v2"/></svg>`,
-  sun: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.35 5.35l1.5 1.5M17.15 17.15l1.5 1.5M18.65 5.35l-1.5 1.5M6.85 17.15l-1.5 1.5"/></svg>`,
-  moon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A7.8 7.8 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z"/></svg>`,
+  sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.35 5.35l1.5 1.5M17.15 17.15l1.5 1.5M18.65 5.35l-1.5 1.5M6.85 17.15l-1.5 1.5"/></svg>`,
+  moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A7.8 7.8 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z"/></svg>`,
   power: `<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v6M6.2 5.4a6 6 0 107.6 0"/></svg>`,
   cpu: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="10" height="10" rx="1.5"/><path d="M8 2.5V5M12 2.5V5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5"/></svg>`,
   outputFormat: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h5.8L15.5 6.7V16a1.5 1.5 0 01-1.5 1.5h-8.5A1.5 1.5 0 014 16V4a1.5 1.5 0 011.5-1.5z"/><path d="M11 2.5v4.5h4.5M7 11h6M7 14h4"/></svg>`,
   resize: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M7 7h6M7 10h6M7 13h4"/></svg>`,
   layers: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L17 7l-7 3.5L3 7l7-3.5z"/><path d="M3 10.5L10 14l7-3.5M3 13.8L10 17.3l7-3.5"/></svg>`,
   contrast: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 000-13z" fill="currentColor" stroke="none"/></svg>`,
-  database: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="5.2" rx="6.5" ry="2.4"/><path d="M3.5 5.2v9.6c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V5.2"/><path d="M3.5 10c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4"/></svg>`,
   play: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.2 2.8a.75.75 0 011.14-.64l8 5.2a.75.75 0 010 1.28l-8 5.2A.75.75 0 014.2 13.2V2.8z"/></svg>`,
   pause: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.8" width="3" height="10.4" rx="0.8"/><rect x="9.5" y="2.8" width="3" height="10.4" rx="0.8"/></svg>`,
   chevronDown: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>`,
@@ -29,6 +29,8 @@ const ICONS = {
   retry: `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10a5.5 5.5 0 109.4-3.9M14.5 3.5v3.2h-3.2"/></svg>`,
   warnFilled: `<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4.5a.9.9 0 01.9.9v3.8a.9.9 0 01-1.8 0V7.4a.9.9 0 01.9-.9zm0 8a1 1 0 110-2 1 1 0 010 2z"/></svg>`,
   infoFilled: `<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4.2a1 1 0 110 2 1 1 0 010-2zm.9 3.6v4.6a.9.9 0 01-1.8 0V9.8a.9.9 0 011.8 0z"/></svg>`,
+  check: `<svg width="10" height="10" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.2L5.6 10.2L11.5 4"/></svg>`,
+  external: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H3.8A1.3 1.3 0 002.5 4.8v7.4a1.3 1.3 0 001.3 1.3h7.4a1.3 1.3 0 001.3-1.3V9.5M9.5 2.5h4v4M13.5 2.5L7.5 8.5"/></svg>`,
   inbox: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13V6a2 2 0 012-2h12a2 2 0 012 2v7"/><path d="M4 13h4.2l1.6 2.5h4.4L15.8 13H20v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5z"/></svg>`
 };
 
@@ -37,24 +39,53 @@ const ENGINES = [
   { id: 'PP-OCRv5', name: 'PP-OCRv5', badge: '备用' }
 ];
 
-const OPTION_TIPS = {
-  engine: 'PP-StructureV3 能同时识别版面、表格和印刷页码，效果最好；若主引擎额度用尽，可切换到 PP-OCRv5 备用。每 50 页会自动保存断点缓存。',
-  output: '可自由选择同时输出可搜索双层 PDF 与干净 Markdown，或只输出其中一种，成品自动保存在原 PDF 所在文件夹。',
-  normalize_size: '把扫描书里大小参差不齐的页面自动统一成整齐尺寸；遇到横版跨页会先识别，再将图文同步顺时针旋转 90°。',
-  force_overwrite: '关闭时会自动跳过原本就有文字的页面以节省额度；如果旧 PDF 文字层错乱，打开此开关即可无损清除并重新识别。',
-  ccitt_compress: '保持原图分辨率不变，将页面无损转为极小体积的纯黑白图像，特别适合纯文字学术书籍和影印史料。'
-};
-
 const OUTPUT_FORMATS = [
   { id: 'both', label: '同时输出 PDF 与 MD', chip: 'PDF + MD', badge: '默认', accent: true },
   { id: 'pdf', label: '仅输出双层 PDF', chip: '仅 PDF', badge: '_OCR.pdf', accent: false },
   { id: 'md', label: '仅输出 Markdown', chip: '仅 MD', badge: '_OCR.md', accent: false }
 ];
 
+const CLOSE_ACTIONS = [
+  { id: 'ask', label: '每次询问' },
+  { id: 'tray', label: '缩到后台托盘' },
+  { id: 'exit', label: '直接退出' }
+];
+
+const ACCENTS = [
+  { id: 'blue', name: '霁蓝', light: '#005fb8', dark: '#60cdff' },
+  { id: 'purple', name: '黛紫', light: '#744da9', dark: '#c59df5' },
+  { id: 'amber', name: '琥珀', light: '#9d5d00', dark: '#f2c96b' },
+  { id: 'green', name: '松绿', light: '#107c41', dark: '#6ccb8e' }
+];
+
+const OPTION_TIPS = {
+  engine: 'PP-StructureV3 能同时识别版面、表格和印刷页码；若主引擎额度用尽，可切换到 PP-OCRv5 备用。每 50 页会自动保存断点缓存。',
+  output: '可自由选择同时输出可搜索双层 PDF 与干净 Markdown，或只输出其中一种，成品自动保存在原 PDF 所在文件夹。',
+  normalize_size: '把扫描书里大小参差不齐的页面自动统一成整齐尺寸；遇到横版跨页会先识别，再将图文同步顺时针旋转 90°。',
+  force_overwrite: '关闭时会自动跳过原本就有文字的页面以节省额度；如果旧 PDF 文字层错乱，打开此开关即可无损清除并重新识别。',
+  ccitt_compress: '保持原图分辨率不变，将页面无损转为极小体积的纯黑白图像，特别适合纯文字学术书籍和影印史料。',
+  api_rule: '按引擎独立记额，按顺序消耗；遇 429 瞬时频控或 300 秒超时先冷却 60 秒并立即切下一个 Key；北京时间 00:00 归零，00:01 自动续跑。'
+};
+
 let appState = {
   is_desktop: false,
   platform: 'windows',
+  version: 'v0.2.0',
+  github_url: 'https://github.com/OMICRON1156/unSCAN',
   theme: 'light',
+  accent_color: 'blue',
+  auto_check_updates: true,
+  update_info: {
+    checked: false,
+    ok: true,
+    current_version: 'v0.2.0',
+    latest_version: 'v0.2.0',
+    has_update: false,
+    release_url: 'https://github.com/OMICRON1156/unSCAN/releases',
+    repo_url: 'https://github.com/OMICRON1156/unSCAN',
+    status_text: '当前版本 v0.2.0',
+    error: ''
+  },
   options: {
     engine: 'PP-StructureV3',
     output_format: 'both',
@@ -67,9 +98,16 @@ let appState = {
   appearance: {
     acrylic_enabled: true,
     acrylic_tint_opacity_light: 0.72,
-    acrylic_tint_opacity_dark: 0.70
+    acrylic_tint_opacity_dark: 0.70,
+    bloom_opacity: 1.0
   },
-  token_summary: { total: 0, available: 0, current_index: null },
+  window: {
+    close_action: 'ask',
+    tray_notifications: true,
+    width: 1120,
+    height: 860
+  },
+  token_summary: { total: 0, available: 0, cooling_down: 0, exhausted: 0, invalid: 0, current_index: null, today_pages: 0 },
   tokens: [],
   queue_running: false,
   queue_started: false,
@@ -98,8 +136,12 @@ const ui = {
   dropActive: false,
   taskFilter: 'all',
   queueExpandedAll: false,
+  settingsOpen: false,
+  settingsTab: 'appearance',
+  tokenDraft: '',
   testingTokenId: null,
   testingAll: false,
+  checkingUpdates: false,
   themeSwitching: false
 };
 
@@ -112,7 +154,11 @@ const pickerState = {
   selectedPaths: new Set(),
   searchQuery: '',
   ocrConflictCount: 0,
-  ignoredOcr: 0
+  ignoredOcr: 0,
+  rulePdf: true,
+  ruleMd: true,
+  ruleText: false,
+  matchMode: 'all'
 };
 
 function esc(str) {
@@ -153,11 +199,11 @@ function updateRunningTaskTimers() {
   }
 }
 
-function helpTipHtml(text) {
+function helpTipHtml(text, below = false) {
   return `
     <span class="help-tip-wrap">
       <button type="button" class="help-tip-btn" tabindex="0" aria-label="查看说明">?</button>
-      <span class="help-tip-popover" role="tooltip">${esc(text)}</span>
+      <span class="help-tip-popover ${below ? 'is-below' : ''}" role="tooltip">${esc(text)}</span>
     </span>
   `;
 }
@@ -170,10 +216,17 @@ function fmtBytes(bytes) {
   return `${(n / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function formatCountdownToMidnight() {
-  const now = new Date();
-  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
-  const diffMs = Math.max(0, nextMidnight.getTime() - now.getTime());
+function formatCountdownToBeijingMidnight() {
+  const nowMs = Date.now();
+  const bjOffsetMs = 8 * 3600 * 1000;
+  const bjNow = new Date(nowMs + bjOffsetMs);
+  const nextBjMidnightUtcMs = Date.UTC(
+    bjNow.getUTCFullYear(),
+    bjNow.getUTCMonth(),
+    bjNow.getUTCDate() + 1,
+    0, 1, 0, 0
+  ) - bjOffsetMs;
+  const diffMs = Math.max(0, nextBjMidnightUtcMs - nowMs);
   const totalMin = Math.ceil(diffMs / 60000);
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
@@ -199,7 +252,6 @@ function getFilteredAndSortedTasks() {
     list = tasks.filter(t => t.status === 'error');
   }
 
-  // Under '全部': running pinned to top, unfinished/error in middle, done auto-sunk to bottom
   if (ui.taskFilter === 'all') {
     const running = [];
     const activeOthers = [];
@@ -212,7 +264,6 @@ function getFilteredAndSortedTasks() {
     return running.concat(activeOthers, doneList);
   }
 
-  // Under '待识别': running pinned to top
   if (ui.taskFilter === 'pending') {
     const running = [];
     const others = [];
@@ -237,12 +288,9 @@ function toggleQueueExpandAll() {
   renderMain();
 }
 
-function statusPillClass(status) {
-  if (status === 'done') return 'w-pill-ok';
-  if (status === 'running') return 'w-pill-info';
-  if (status === 'resume' || status === 'paused') return 'w-pill-warn';
-  if (status === 'error') return 'w-pill-err';
-  return 'w-pill-wait';
+/* Book-title tags rule: ONLY error uses red pill; every other book status stays monochrome */
+function bookStatusPillClass(status) {
+  return status === 'error' ? 'w-pill-err' : 'w-pill-mono';
 }
 
 let toastTimer = null;
@@ -275,10 +323,14 @@ function applyAppearance() {
   const app = appState.appearance || {};
   const lightOpacity = Number(app.acrylic_tint_opacity_light ?? 0.72);
   const darkOpacity = Number(app.acrylic_tint_opacity_dark ?? 0.70);
+  const bloomOpacity = Number(app.bloom_opacity ?? 1.0);
   const acrylicOn = hasWinChrome && app.acrylic_enabled !== false;
 
+  document.body.setAttribute('data-theme', appState.theme || 'light');
+  document.body.setAttribute('data-accent', appState.accent_color || 'blue');
   document.documentElement.style.setProperty('--acrylic-tint-light', String(lightOpacity));
   document.documentElement.style.setProperty('--acrylic-tint-dark', String(darkOpacity));
+  document.documentElement.style.setProperty('--bloom-opacity', String(bloomOpacity));
   document.body.classList.toggle('is-desktop', hasWinChrome);
   document.body.classList.toggle('has-acrylic', acrylicOn);
 
@@ -290,11 +342,12 @@ function applyAppearance() {
 
 function applySnapshot(snap) {
   if (!snap) return;
+  const draftEl = document.getElementById('token-bulk-input');
+  if (draftEl) ui.tokenDraft = draftEl.value;
   appState = snap;
-  document.body.setAttribute('data-theme', appState.theme || 'light');
   applyAppearance();
   renderMain();
-  renderTokenDialogList();
+  if (ui.settingsOpen) renderSettingsModal();
 }
 
 function activeOptionChipsHtml() {
@@ -307,44 +360,45 @@ function activeOptionChipsHtml() {
     `<span class="w-tag">${esc(fmt.chip)}</span>`
   ];
   if (!mdOnly && opts.normalize_size) chips.push(`<span class="w-tag">统一页面尺寸</span>`);
-  if (opts.force_overwrite) chips.push(`<span class="w-tag">强制覆盖文字</span>`);
-  if (!mdOnly && opts.ccitt_compress) chips.push(`<span class="w-tag">CCITT 黑白</span>`);
+  if (opts.force_overwrite) chips.push(`<span class="w-tag">强制覆盖现有文字层</span>`);
+  if (!mdOnly && opts.ccitt_compress) chips.push(`<span class="w-tag">CCITT压缩</span>`);
   if (appState.options_locked) chips.push(`<span class="w-tag w-tag-warn">处理中已锁定</span>`);
   return chips.join('');
 }
 
-function fluentEngineComboHtml() {
-  const engineId = appState.options.engine || 'PP-StructureV3';
-  const current = ENGINES.find(e => e.id === engineId) || ENGINES[0];
-  const locked = Boolean(appState.options_locked);
-  const isOpen = !locked && ui.openCombo === 'engine';
+function renderComboBox({ id, menuKey, items, currentId, onToggle, onSelect, locked = false, title = '' }) {
+  const current = items.find(item => item.id === currentId) || items[0];
+  const isOpen = !locked && ui.openCombo === menuKey;
+  const labelOf = item => item.label || item.name || '';
+  const isAccent = item => Boolean(item.accent || item.id === 'PP-StructureV3');
+
   return `
-    <div class="w-combo" id="engine-combo">
+    <div class="w-combo" id="${id}">
       <button type="button"
               class="w-combo-trigger"
               aria-haspopup="listbox"
               aria-expanded="${isOpen}"
-              title="${locked ? '处理队列进行中，等待全部完成或清空队列后可调整' : '切换 PaddleOCR 识别引擎'}"
+              ${title ? `title="${esc(title)}"` : ''}
               ${locked ? 'disabled' : ''}
-              onclick="event.stopPropagation(); toggleComboMenu('engine')">
+              onclick="event.stopPropagation(); ${onToggle}('${menuKey}')">
         <span style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
-          <span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(current.name)}</span>
-          <span class="w-tag ${current.id === 'PP-StructureV3' ? 'w-tag-accent' : ''}">${esc(current.badge)}</span>
+          <span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(labelOf(current))}</span>
+          ${current.badge ? `<span class="w-tag ${isAccent(current) ? 'w-tag-accent' : ''}">${esc(current.badge)}</span>` : ''}
         </span>
         <span class="w-combo-chevron">${ICONS.chevronDown}</span>
       </button>
       ${isOpen ? `
         <div class="w-combo-flyout" role="listbox" onclick="event.stopPropagation()">
-          ${ENGINES.map(opt => {
-            const selected = opt.id === engineId;
+          ${items.map(opt => {
+            const selected = opt.id === currentId;
             return `
               <button type="button"
                       role="option"
                       aria-selected="${selected}"
                       class="w-combo-item ${selected ? 'is-selected' : ''}"
-                      onclick="selectEngine('${opt.id}')">
-                <span class="combo-item-title">${esc(opt.name)}</span>
-                <span class="w-tag ${opt.id === 'PP-StructureV3' ? 'w-tag-accent' : ''}">${esc(opt.badge)}</span>
+                      onclick="${onSelect}('${opt.id}')">
+                <span class="combo-item-title">${esc(labelOf(opt))}</span>
+                ${opt.badge ? `<span class="w-tag ${isAccent(opt) ? 'w-tag-accent' : ''}">${esc(opt.badge)}</span>` : ''}
               </button>
             `;
           }).join('')}
@@ -354,45 +408,43 @@ function fluentEngineComboHtml() {
   `;
 }
 
-function fluentOutputComboHtml() {
-  const fmtId = appState.options.output_format || 'both';
-  const current = OUTPUT_FORMATS.find(f => f.id === fmtId) || OUTPUT_FORMATS[0];
+function fluentEngineComboHtml() {
   const locked = Boolean(appState.options_locked);
-  const isOpen = !locked && ui.openCombo === 'output';
-  return `
-    <div class="w-combo" id="output-combo">
-      <button type="button"
-              class="w-combo-trigger"
-              aria-haspopup="listbox"
-              aria-expanded="${isOpen}"
-              title="${locked ? '处理队列进行中，等待全部完成或清空队列后可调整' : '选择输出文件格式'}"
-              ${locked ? 'disabled' : ''}
-              onclick="event.stopPropagation(); toggleComboMenu('output')">
-        <span style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
-          <span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(current.label)}</span>
-          <span class="w-tag ${current.accent ? 'w-tag-accent' : ''}">${esc(current.badge)}</span>
-        </span>
-        <span class="w-combo-chevron">${ICONS.chevronDown}</span>
-      </button>
-      ${isOpen ? `
-        <div class="w-combo-flyout" role="listbox" onclick="event.stopPropagation()">
-          ${OUTPUT_FORMATS.map(opt => {
-            const selected = opt.id === fmtId;
-            return `
-              <button type="button"
-                      role="option"
-                      aria-selected="${selected}"
-                      class="w-combo-item ${selected ? 'is-selected' : ''}"
-                      onclick="selectOutputFormat('${opt.id}')">
-                <span class="combo-item-title">${esc(opt.label)}</span>
-                <span class="w-tag ${opt.accent ? 'w-tag-accent' : ''}">${esc(opt.badge)}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      ` : ''}
-    </div>
-  `;
+  return renderComboBox({
+    id: 'engine-combo',
+    menuKey: 'engine',
+    items: ENGINES,
+    currentId: appState.options.engine || 'PP-StructureV3',
+    onToggle: 'toggleComboMenu',
+    onSelect: 'selectEngine',
+    locked,
+    title: locked ? '处理队列进行中，等待全部完成或清空队列后可调整' : '切换 PaddleOCR 识别引擎'
+  });
+}
+
+function fluentOutputComboHtml() {
+  const locked = Boolean(appState.options_locked);
+  return renderComboBox({
+    id: 'output-combo',
+    menuKey: 'output',
+    items: OUTPUT_FORMATS,
+    currentId: appState.options.output_format || 'both',
+    onToggle: 'toggleComboMenu',
+    onSelect: 'selectOutputFormat',
+    locked,
+    title: locked ? '处理队列进行中，等待全部完成或清空队列后可调整' : '选择输出文件格式'
+  });
+}
+
+function fluentCloseActionComboHtml() {
+  return renderComboBox({
+    id: 'close-action-combo',
+    menuKey: 'close_action',
+    items: CLOSE_ACTIONS,
+    currentId: (appState.window && appState.window.close_action) || 'ask',
+    onToggle: 'toggleSettingsCombo',
+    onSelect: 'selectCloseAction'
+  });
 }
 
 function settingRowToggle(icon, title, tipText, key, pdfOnly = false) {
@@ -424,109 +476,12 @@ function settingRowToggle(icon, title, tipText, key, pdfOnly = false) {
   `;
 }
 
-function cacheAndLogsCardHtml(lastLog) {
-  const ci = appState.cache_info || {};
-  const totalBytes = Number(ci.total_bytes || 0);
-  const bookDirs = Number(ci.book_dirs || 0);
-  const chunkCount = Number(ci.chunk_count || 0);
-  const isEmpty = totalBytes === 0 && bookDirs === 0 && Number(ci.file_count || 0) === 0;
-  const clearDisabled = appState.queue_running || isEmpty;
-  const clearTitle = appState.queue_running
-    ? '当前正在识别中，请先暂停或等待完成后再清空缓存'
-    : (isEmpty ? '当前缓存目录已为空' : '清空全部中间分包与断点缓存');
+/* ---------------- MAIN VIEW SECTIONS ---------------- */
 
+function renderHeaderSection() {
+  const ts = appState.token_summary || { total: 0 };
+  const upd = appState.update_info || {};
   return `
-    <section class="section-block">
-      <div class="section-heading-row">
-        <span class="section-heading">缓存与运行日志</span>
-      </div>
-      <div class="w-settings-card utility-card">
-        <!-- Cache Row (Swapped: Clear Cache on left, Open Cache Folder on right) -->
-        <div class="utility-row">
-          <div class="utility-row-left">
-            <span class="expander-icon">${ICONS.database}</span>
-            <div class="setting-text">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                <span class="expander-title" style="font-size:13px;font-weight:500;">OCR 缓存与中间文件</span>
-                <span class="w-tag">${isEmpty ? '当前为空' : `当前占用 ${fmtBytes(totalBytes)}`}</span>
-                ${chunkCount > 0 ? `<span class="w-tag">${chunkCount} 个断点分包</span>` : ''}
-                ${bookDirs > 0 ? `<span class="w-tag">${bookDirs} 个缓存目录</span>` : ''}
-              </div>
-              ${ci.cache_dir ? `<div class="cache-path-text" title="${esc(ci.cache_dir)}">存放位置：${esc(ci.cache_dir)}</div>` : ''}
-            </div>
-          </div>
-          <div class="utility-row-actions">
-            <button type="button"
-                    onclick="openClearCacheDialog()"
-                    class="w-btn-std btn-sm"
-                    title="${esc(clearTitle)}"
-                    ${clearDisabled ? 'disabled' : ''}>
-              ${ICONS.trash}
-              <span>清空缓存</span>
-            </button>
-            <button type="button"
-                    onclick="openChangeCacheDirDialog()"
-                    class="w-btn-std btn-sm"
-                    title="${appState.queue_running ? '当前正在识别中，请先暂停或等待完成后再修改缓存目录' : '修改 OCR 断点分包与中间文件的存放目录'}"
-                    ${appState.queue_running ? 'disabled' : ''}>
-              ${ICONS.folderEdit}
-              <span>修改目录</span>
-            </button>
-            <button type="button" onclick="openCacheDir()" class="w-btn-std btn-sm">
-              ${ICONS.folderOpen}
-              <span>打开缓存目录</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Run Logs Row (No inner divider; Swapped & Standardized: Expand Logs on left, Open Log Folder on right) -->
-        <div class="utility-row">
-          <div class="utility-row-left">
-            <span class="expander-icon">${ICONS.terminal}</span>
-            <span style="font-size:13px;font-weight:500;flex-shrink:0;">运行日志</span>
-            <span class="log-preview">${esc(lastLog)}</span>
-          </div>
-          <div class="utility-row-actions">
-            ${ui.logExpanded ? `
-              <button type="button" onclick="copyLogs()" class="w-btn-std btn-sm">
-                ${ICONS.copy}
-                <span>复制日志</span>
-              </button>
-            ` : ''}
-            <button type="button"
-                    onclick="toggleLogExpander()"
-                    class="w-btn-std btn-sm"
-                    aria-expanded="${ui.logExpanded}">
-              <span>${ui.logExpanded ? '收起日志' : '展开日志'}</span>
-              ${ui.logExpanded ? ICONS.chevronUp : ICONS.chevronDown}
-            </button>
-            <button type="button" onclick="openLogsDir()" class="w-btn-std btn-sm">
-              ${ICONS.folderOpen}
-              <span>打开日志目录</span>
-            </button>
-          </div>
-        </div>
-
-        ${ui.logExpanded ? `
-          <div id="log-scroll-box" class="log-content utility-log-box">
-            ${appState.logs.map(line => `<div class="log-line">${esc(line)}</div>`).join('')}
-          </div>
-        ` : ''}
-      </div>
-    </section>
-  `;
-}
-
-function renderMain() {
-  const root = document.getElementById('app-root');
-  const ts = appState.token_summary || { total: 0, available: 0, current_index: null };
-  const totalPct = appState.total_pages > 0
-    ? Math.min(100, Math.round((appState.done_pages / appState.total_pages) * 100))
-    : 0;
-  const lastLog = appState.logs.length > 0 ? appState.logs[appState.logs.length - 1] : '等待任务加入...';
-
-  root.innerHTML = `
-    <!-- Win11 Page Header (Scheme A: unSCAN | 2-line powered by / Paddle OCR + Hand-drawn Sun/Moon Icon) -->
     <header class="page-header">
       <div class="header-title-group">
         <div class="brand-lockup" aria-label="unSCAN powered by Paddle OCR">
@@ -537,25 +492,14 @@ function renderMain() {
             <span class="brand-sub-bottom">Paddle OCR</span>
           </span>
         </div>
-        <span class="status-pill w-pill-ok is-live">
-          <span class="status-dot"></span>服务运行中
-        </span>
       </div>
 
       <div class="header-actions">
-        <button type="button" onclick="openTokenDialog()" class="w-btn-std">
-          ${ICONS.key}
-          <span>API Key 管理</span>
-          <span class="w-tag ${ts.available > 0 ? 'w-tag-accent' : ''}">${ts.available}/${ts.total} 可用</span>
-          ${ts.current_index ? `<span class="w-tag">#${ts.current_index}</span>` : ''}
-        </button>
-        <button type="button"
-                id="btn-theme-toggle"
-                onclick="toggleTheme(event)"
-                class="w-btn-std theme-icon-btn"
-                title="${appState.theme === 'light' ? '切换到深色模式' : '切换到浅色模式'}"
-                aria-label="${appState.theme === 'light' ? '切换到深色模式' : '切换到浅色模式'}">
-          ${appState.theme === 'light' ? ICONS.moon : ICONS.sun}
+        <button type="button" onclick="openSettingsDialog(tsMissingKey() ? 'tokens' : 'appearance')" class="w-btn-std">
+          ${ICONS.settings}
+          <span>设置</span>
+          ${ts.total === 0 ? `<span class="w-tag w-tag-warn">未配置 Key</span>` : ''}
+          ${upd.has_update ? `<span class="update-dot" title="发现新版本"></span>` : ''}
         </button>
         ${!appState.is_desktop ? `
           <button type="button" onclick="shutdownService()" class="w-btn-subtle">
@@ -565,14 +509,18 @@ function renderMain() {
         ` : ''}
       </div>
     </header>
+  `;
+}
 
-    <!-- WinUI 3 InfoBar: Previous Unfinished Batch Recovery -->
-    ${appState.recoverable_count > 0 ? `
+function renderAlertBannersSection() {
+  let html = '';
+  if (appState.recoverable_count > 0) {
+    html += `
       <div class="infobar-info">
         <div class="infobar-left">
           <span class="infobar-info-icon">${ICONS.infoFilled}</span>
           <div>
-            <div class="infobar-title">检测到上一批还有 ${appState.recoverable_count} 本未完工的文件</div>
+            <div class="infobar-title">检测到上次还有 ${appState.recoverable_count} 本未完成的队列</div>
             <div class="chip-row" style="margin-top:4px;">
               ${(appState.recoverable_preview || []).map(name => `<span class="w-tag">${esc(name)}</span>`).join('')}
               ${appState.recoverable_count > 3 ? `<span class="w-tag">等共 ${appState.recoverable_count} 本</span>` : ''}
@@ -580,34 +528,38 @@ function renderMain() {
           </div>
         </div>
         <div class="infobar-actions">
-          <button type="button" onclick="restorePreviousSession()" class="w-btn-accent btn-sm">一键恢复队列</button>
-          <button type="button" onclick="dismissRecoverableSession()" class="w-btn-subtle btn-sm">忽略</button>
+          <button type="button" onclick="restorePreviousSession(false)" class="w-btn-std btn-sm">恢复队列</button>
+          <button type="button" onclick="restorePreviousSession(true)" class="w-btn-accent btn-sm">恢复队列并直接开始</button>
+          <button type="button" onclick="dismissRecoverableSession()" class="w-btn-subtle btn-sm">取消</button>
         </div>
       </div>
-    ` : ''}
-
-    <!-- WinUI 3 InfoBar: All Tokens Exhausted -->
-    ${appState.tokens_exhausted_alert ? `
+    `;
+  }
+  if (appState.tokens_exhausted_alert) {
+    html += `
       <div class="infobar-warn">
         <div class="infobar-left">
           <span class="infobar-icon">${ICONS.warnFilled}</span>
           <div>
-            <div class="infobar-title">所有令牌今日额度已耗尽，任务队列已安全暂停</div>
-            <div class="infobar-desc">${esc(appState.exhausted_message || '已完成的 50 页分包结果已落盘保存，不会重复扣费。')}</div>
+            <div class="infobar-title">当前引擎（${esc(appState.options.engine)}）所有 API Key 今日额度已耗尽</div>
+            <div class="infobar-desc">${esc(appState.exhausted_message || '已完成的分包进度已保存，不会重复扣费。')}</div>
             <div class="chip-row" style="margin-top:6px;">
-              <span class="w-tag w-tag-warn">预计 ${formatCountdownToMidnight()}后（凌晨 00:00）自动刷新额度</span>
-              ${appState.paused_by_quota ? `<span class="w-tag">保持软件开启将在刷新后自动续跑</span>` : ''}
+              <span class="w-tag w-tag-warn">预计 ${formatCountdownToBeijingMidnight()}后（北京时间 00:01）自动续跑</span>
             </div>
           </div>
         </div>
         <div class="infobar-actions">
-          <button type="button" onclick="openTokenDialog()" class="w-btn-accent btn-sm">管理令牌</button>
+          <button type="button" onclick="openSettingsDialog('tokens')" class="w-btn-accent btn-sm">管理 API Key</button>
           <button type="button" onclick="dismissExhausted()" class="w-btn-subtle icon-only-sm" aria-label="关闭">${ICONS.close}</button>
         </div>
       </div>
-    ` : ''}
+    `;
+  }
+  return html;
+}
 
-    <!-- Section 1 (Scheme A): Unified External Header + Collapsible 3.5 : 6.5 Workspace Card -->
+function renderSetupSection() {
+  return `
     <section class="section-block z-options split-workspace">
       <div class="section-heading-row">
         <div class="setup-heading-left">
@@ -628,12 +580,11 @@ function renderMain() {
       ${ui.setupExpanded ? `
         <div class="w-settings-card split-unified-card">
           <div class="split-body">
-            <!-- Left 3.5: Upload Area -->
             <div class="split-left">
               <div id="drop-zone"
                    class="drop-zone ${ui.dropActive ? 'is-dragover' : ''}"
                    onclick="pickNativeFiles()"
-                   title="拖放 PDF 文件或整个文件夹到此处，或点击选择文件">
+                   title="拖放 PDF 文件或文件夹到此处，或点击选择文件">
                 <span class="drop-zone-icon">${ICONS.dropUpload}</span>
                 <div class="drop-zone-text">
                   <div class="drop-zone-title">将 PDF 文件或文件夹拖放到此处</div>
@@ -642,17 +593,14 @@ function renderMain() {
 
               <div class="upload-btn-pair">
                 <button type="button" onclick="pickNativeFiles()" class="w-btn-accent">
-                  ${ICONS.doc}
-                  <span>添加 PDF</span>
+                  ${ICONS.doc}<span>添加 PDF</span>
                 </button>
                 <button type="button" onclick="pickNativeFolder()" class="w-btn-std">
-                  ${ICONS.folder}
-                  <span>添加文件夹</span>
+                  ${ICONS.folder}<span>添加文件夹</span>
                 </button>
               </div>
             </div>
 
-            <!-- Right 6.5: 5 Uniform 50px Processing Option Rows with ? Hover Tooltips -->
             <div class="split-right">
               <div class="w-expander-item ${appState.options_locked ? 'is-locked' : ''}">
                 <div class="expander-header-left">
@@ -672,181 +620,202 @@ function renderMain() {
                 ${fluentOutputComboHtml()}
               </div>
 
-              ${settingRowToggle(
-                ICONS.resize,
-                '统一页面尺寸',
-                OPTION_TIPS.normalize_size,
-                'normalize_size',
-                true
-              )}
-              ${settingRowToggle(
-                ICONS.layers,
-                '强制识别覆盖已有文字层',
-                OPTION_TIPS.force_overwrite,
-                'force_overwrite',
-                false
-              )}
-              ${settingRowToggle(
-                ICONS.contrast,
-                '开启 CCITT 黑白压缩',
-                OPTION_TIPS.ccitt_compress,
-                'ccitt_compress',
-                true
-              )}
+              ${settingRowToggle(ICONS.resize, '统一页面尺寸', OPTION_TIPS.normalize_size, 'normalize_size', true)}
+              ${settingRowToggle(ICONS.layers, '强制覆盖现有文字层', OPTION_TIPS.force_overwrite, 'force_overwrite', false)}
+              ${settingRowToggle(ICONS.contrast, 'CCITT压缩', OPTION_TIPS.ccitt_compress, 'ccitt_compress', true)}
             </div>
           </div>
         </div>
       ` : ''}
     </section>
-
-    <!-- Section 3: Task Queue -->
-    ${(() => {
-      const allTasks = appState.tasks || [];
-      const countAll = allTasks.length;
-      const countPending = allTasks.filter(t => classifyTaskFilter(t) === 'pending').length;
-      const countDone = allTasks.filter(t => t.status === 'done').length;
-      const countError = allTasks.filter(t => t.status === 'error').length;
-      const visibleTasks = getFilteredAndSortedTasks();
-      const totalVisible = visibleTasks.length;
-      const hasOverflow = totalVisible > DEFAULT_VISIBLE_TASKS;
-      const displayTasks = (hasOverflow && !ui.queueExpandedAll)
-        ? visibleTasks.slice(0, DEFAULT_VISIBLE_TASKS)
-        : visibleTasks;
-      const hiddenCount = Math.max(0, totalVisible - displayTasks.length);
-      const emptyFilterMsg = ui.taskFilter === 'pending'
-        ? '当前没有待识别的文件'
-        : (ui.taskFilter === 'done'
-          ? '暂时还没有已识别完成的文件'
-          : (ui.taskFilter === 'error' ? '当前没有状态异常的文件' : '暂无待处理 PDF'));
-
-      return `
-      <section class="section-block z-queue">
-        <div class="section-heading-row">
-          <div class="section-heading">
-            <span>任务队列</span>
-            <span class="w-tag">${appState.total_files} 本</span>
-            <span class="w-tag">共 ${appState.total_pages.toLocaleString()} 页</span>
-          </div>
-          <span class="section-meta">已完成 ${appState.done_pages.toLocaleString()} / ${appState.total_pages.toLocaleString()} 页（${totalPct}%）</span>
-        </div>
-
-        <div class="w-expander is-open">
-          <div class="queue-toolbar">
-            <div class="queue-toolbar-left">
-              <button type="button" onclick="startQueue()" class="w-btn-accent" ${appState.queue_running ? 'disabled' : ''}>
-                ${ICONS.play}
-                <span>${appState.queue_running ? '正在处理中' : '开始 / 继续'}</span>
-              </button>
-              <button type="button" onclick="pauseQueue()" class="w-btn-std" ${!appState.queue_running || appState.pause_requested ? 'disabled' : ''}>
-                ${ICONS.pause}
-                <span>${appState.pause_requested ? '正在暂停' : '暂停'}</span>
-              </button>
-              <button type="button" onclick="clearCompleted()" class="w-btn-subtle" ${countDone === 0 ? 'disabled' : ''}>清除已完成</button>
-              <button type="button" onclick="openClearQueueDialog()" class="w-btn-subtle" ${appState.queue_running || countAll === 0 ? 'disabled' : ''}>清空队列</button>
-            </div>
-
-            <div class="queue-filter-bar" role="tablist" aria-label="任务状态筛选">
-              <button type="button" role="tab" aria-selected="${ui.taskFilter === 'all'}"
-                      class="queue-filter-tab ${ui.taskFilter === 'all' ? 'is-active' : ''}"
-                      onclick="setTaskFilter('all')">
-                <span>全部</span>
-                <span class="queue-filter-count">${countAll}</span>
-              </button>
-              <button type="button" role="tab" aria-selected="${ui.taskFilter === 'pending'}"
-                      class="queue-filter-tab ${ui.taskFilter === 'pending' ? 'is-active' : ''}"
-                      onclick="setTaskFilter('pending')">
-                <span>待识别</span>
-                <span class="queue-filter-count">${countPending}</span>
-              </button>
-              <button type="button" role="tab" aria-selected="${ui.taskFilter === 'done'}"
-                      class="queue-filter-tab ${ui.taskFilter === 'done' ? 'is-active' : ''}"
-                      onclick="setTaskFilter('done')">
-                <span>已识别</span>
-                <span class="queue-filter-count">${countDone}</span>
-              </button>
-              <button type="button" role="tab" aria-selected="${ui.taskFilter === 'error'}"
-                      class="queue-filter-tab ${ui.taskFilter === 'error' ? 'is-active' : ''} ${countError > 0 ? 'has-error-badge' : ''}"
-                      onclick="setTaskFilter('error')">
-                <span>状态异常</span>
-                <span class="queue-filter-count">${countError}</span>
-              </button>
-            </div>
-          </div>
-
-          ${displayTasks.length === 0 ? `
-            <div class="empty-queue">
-              <div style="opacity:0.55;display:inline-flex;">${ICONS.inbox}</div>
-              <div class="empty-queue-title">${emptyFilterMsg}</div>
-              ${countAll > 0 ? `<div class="empty-queue-sub">可切换上方状态标签查看其他任务</div>` : ''}
-            </div>
-          ` : `
-            <div>
-              ${displayTasks.map(t => {
-                const pct = t.total_pages > 0 ? Math.min(100, Math.round((t.done_pages / t.total_pages) * 100)) : 0;
-                const chunkLabel = t.total_chunks > 0 ? `${t.done_chunks} / ${t.total_chunks} 包` : '无需分包';
-                return `
-                  <div class="w-task-row ${t.status === 'running' ? 'is-running' : ''}">
-                    <div class="task-main">
-                      <div class="task-title-row">
-                        <span class="task-name" title="${esc(t.pdf_path)}">${esc(t.display_name)}</span>
-                        <span class="status-pill ${statusPillClass(t.status)}">${esc(t.status_text)}</span>
-                        <span class="w-tag w-tag-mono">${esc(chunkLabel)}</span>
-                        ${t.active_token_index && t.status === 'running' ? `<span class="w-tag w-tag-accent">Token #${t.active_token_index}</span>` : ''}
-                      </div>
-                      <div class="task-meta-row">
-                        <span class="task-dir" title="${esc(t.source_dir)}">${esc(t.source_dir)}</span>
-                        ${(t.tags || []).map(tag => `<span class="w-tag">${esc(tag)}</span>`).join('')}
-                      </div>
-                      ${t.error_message ? `<div class="task-error">${esc(t.error_message)}</div>` : ''}
-                    </div>
-
-                    <div class="task-right">
-                      <div class="task-progress-box">
-                        <div class="task-progress-nums">
-                          <span>${t.done_pages} / ${t.total_pages} 页</span>
-                          <span class="task-elapsed-text ${t.status === 'running' ? 'is-running' : ''}" data-task-elapsed="${t.id}">${fmtDuration(liveTaskElapsedSec(t))}</span>
-                        </div>
-                        <div class="w-progress">
-                          <div class="w-progress-rail"></div>
-                          <div class="w-progress-bar" style="width:${pct}%;"></div>
-                        </div>
-                      </div>
-                      ${t.status === 'error' ? `
-                        <button type="button" onclick="retryTask('${t.id}')" class="w-btn-std btn-sm" title="重试该文件">
-                          ${ICONS.retry}
-                          <span>重试</span>
-                        </button>
-                      ` : ''}
-                      <button type="button" onclick="openFolder('${t.id}')" class="w-btn-std btn-sm">
-                        ${ICONS.folderOpen}
-                        <span>打开目录</span>
-                      </button>
-                      <button type="button" onclick="removeTask('${t.id}')" class="w-btn-subtle icon-only-sm" title="移除任务" ${t.status === 'running' ? 'disabled' : ''}>
-                        ${ICONS.close}
-                      </button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-            ${hasOverflow ? `
-              <div class="queue-expand-footer">
-                <button type="button" onclick="toggleQueueExpandAll()" class="w-btn-std queue-expand-btn">
-                  ${ui.queueExpandedAll
-                    ? `${ICONS.chevronUp}<span>收起列表（默认显示前 ${DEFAULT_VISIBLE_TASKS} 本）</span>`
-                    : `${ICONS.chevronDown}<span>显示全部（共 ${totalVisible} 本，还有 ${hiddenCount} 本未展开）</span>`}
-                </button>
-              </div>
-            ` : ''}
-          `}
-        </div>
-      </section>
-      `;
-    })()}
-
-    <!-- Section 4: Unified Cache & Run Logs Card -->
-    ${cacheAndLogsCardHtml(lastLog)}
   `;
+}
+
+function renderTaskRow(t, multiKey) {
+  const pct = t.total_pages > 0 ? Math.min(100, Math.round((t.done_pages / t.total_pages) * 100)) : 0;
+  return `
+    <div class="w-task-row ${t.status === 'running' ? 'is-running' : ''}">
+      <div class="task-main">
+        <div class="task-title-row">
+          <span class="task-name" title="${esc(t.pdf_path)}">${esc(t.display_name)}</span>
+          <span class="status-pill ${bookStatusPillClass(t.status)}">${esc(t.status_text)}</span>
+          ${multiKey && t.status === 'running' && t.active_token_index ? `<span class="w-tag">Key #${t.active_token_index}</span>` : ''}
+          ${(t.tags || []).map(tag => `<span class="w-tag">${esc(tag)}</span>`).join('')}
+        </div>
+        <div class="task-meta-row">
+          <button type="button"
+                  class="task-dir-link"
+                  title="点击打开所在目录并定位文件：${esc(t.source_dir)}"
+                  onclick="openFolder('${t.id}')">
+            ${ICONS.folderXs}<span>${esc(t.source_dir)}</span>
+          </button>
+        </div>
+        ${t.error_message ? `<div class="task-error">${esc(t.error_message)}</div>` : ''}
+      </div>
+
+      <div class="task-right">
+        ${t.status === 'error' ? `
+          <button type="button" onclick="retryTask('${t.id}')" class="w-btn-std btn-sm" title="重试该文件">
+            ${ICONS.retry}<span>重试</span>
+          </button>
+        ` : ''}
+        <div class="task-progress-box">
+          <div class="task-progress-nums">
+            <span>${t.done_pages} / ${t.total_pages} 页</span>
+            <span class="task-elapsed-text ${t.status === 'running' ? 'is-running' : ''}" data-task-elapsed="${t.id}">${fmtDuration(liveTaskElapsedSec(t))}</span>
+          </div>
+          <div class="w-progress">
+            <div class="w-progress-rail"></div>
+            <div class="w-progress-bar" style="width:${pct}%;"></div>
+          </div>
+        </div>
+        <button type="button" onclick="removeTask('${t.id}')" class="w-btn-subtle icon-only-sm" title="移除任务" ${t.status === 'running' ? 'disabled' : ''}>
+          ${ICONS.close}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderQueueSection() {
+  const allTasks = appState.tasks || [];
+  const multiKey = Number((appState.token_summary || {}).total || 0) > 1;
+  const totalPct = appState.total_pages > 0
+    ? Math.min(100, Math.round((appState.done_pages / appState.total_pages) * 100))
+    : 0;
+  const countAll = allTasks.length;
+  const countPending = allTasks.filter(t => classifyTaskFilter(t) === 'pending').length;
+  const countDone = allTasks.filter(t => t.status === 'done').length;
+  const countError = allTasks.filter(t => t.status === 'error').length;
+  const visibleTasks = getFilteredAndSortedTasks();
+  const totalVisible = visibleTasks.length;
+  const hasOverflow = totalVisible > DEFAULT_VISIBLE_TASKS;
+  const displayTasks = (hasOverflow && !ui.queueExpandedAll)
+    ? visibleTasks.slice(0, DEFAULT_VISIBLE_TASKS)
+    : visibleTasks;
+  const hiddenCount = Math.max(0, totalVisible - displayTasks.length);
+  const emptyFilterMsg = ui.taskFilter === 'pending'
+    ? '当前队列为空'
+    : (ui.taskFilter === 'done'
+      ? '暂时还没有已完成的文件'
+      : (ui.taskFilter === 'error' ? '当前没有异常文件' : '暂无待处理 PDF'));
+
+  return `
+    <section class="section-block z-queue">
+      <div class="section-heading-row">
+        <span class="section-heading">任务队列</span>
+        <span class="section-meta">已完成 ${appState.done_pages.toLocaleString()} / ${appState.total_pages.toLocaleString()} 页（${totalPct}%）</span>
+      </div>
+
+      <div class="w-expander">
+        <div class="queue-toolbar">
+          <div class="queue-toolbar-left">
+            <button type="button" onclick="startQueue()" class="w-btn-accent" ${appState.queue_running ? 'disabled' : ''}>
+              ${ICONS.play}<span>${appState.queue_running ? '正在处理中' : '开始 / 继续'}</span>
+            </button>
+            <button type="button" onclick="pauseQueue()" class="w-btn-std" ${!appState.queue_running || appState.pause_requested ? 'disabled' : ''}>
+              ${ICONS.pause}<span>${appState.pause_requested ? '正在暂停' : '暂停'}</span>
+            </button>
+            <button type="button" onclick="clearCompleted()" class="w-btn-subtle" ${countDone === 0 ? 'disabled' : ''}>清除已完成</button>
+            <button type="button" onclick="openClearQueueDialog()" class="w-btn-subtle" ${appState.queue_running || countAll === 0 ? 'disabled' : ''}>清空队列</button>
+          </div>
+
+          <div class="queue-filter-bar" role="tablist" aria-label="任务状态筛选">
+            <button type="button" role="tab" aria-selected="${ui.taskFilter === 'all'}"
+                    class="queue-filter-tab ${ui.taskFilter === 'all' ? 'is-active' : ''}"
+                    onclick="setTaskFilter('all')">
+              <span>全部</span><span class="queue-filter-count">${countAll}</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${ui.taskFilter === 'pending'}"
+                    class="queue-filter-tab ${ui.taskFilter === 'pending' ? 'is-active' : ''}"
+                    onclick="setTaskFilter('pending')">
+              <span>队列</span><span class="queue-filter-count">${countPending}</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${ui.taskFilter === 'done'}"
+                    class="queue-filter-tab ${ui.taskFilter === 'done' ? 'is-active' : ''}"
+                    onclick="setTaskFilter('done')">
+              <span>完成</span><span class="queue-filter-count">${countDone}</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${ui.taskFilter === 'error'}"
+                    class="queue-filter-tab ${ui.taskFilter === 'error' ? 'is-active' : ''} ${countError > 0 ? 'has-error-badge' : ''}"
+                    onclick="setTaskFilter('error')">
+              <span>异常</span><span class="queue-filter-count">${countError}</span>
+            </button>
+          </div>
+        </div>
+
+        ${displayTasks.length === 0 ? `
+          <div class="empty-queue">
+            <div style="opacity:0.55;display:inline-flex;">${ICONS.inbox}</div>
+            <div class="empty-queue-title">${emptyFilterMsg}</div>
+          </div>
+        ` : `
+          <div>${displayTasks.map(t => renderTaskRow(t, multiKey)).join('')}</div>
+          ${hasOverflow ? `
+            <div class="queue-expand-footer">
+              <button type="button" onclick="toggleQueueExpandAll()" class="w-btn-std queue-expand-btn">
+                ${ui.queueExpandedAll
+                  ? `${ICONS.chevronUp}<span>收起列表（默认显示前 ${DEFAULT_VISIBLE_TASKS} 本）</span>`
+                  : `${ICONS.chevronDown}<span>显示全部（共 ${totalVisible} 本，还有 ${hiddenCount} 本未展开）</span>`}
+              </button>
+            </div>
+          ` : ''}
+        `}
+      </div>
+    </section>
+  `;
+}
+
+function renderLogsSection() {
+  const lastLog = appState.logs.length > 0 ? appState.logs[appState.logs.length - 1] : '等待任务加入...';
+  return `
+    <section class="section-block">
+      <div class="section-heading-row"><span class="section-heading">运行日志</span></div>
+      <div class="w-settings-card utility-card">
+        <div class="utility-row">
+          <div class="utility-row-left">
+            <span class="expander-icon">${ICONS.terminal}</span>
+            <span style="font-size:13px;font-weight:500;flex-shrink:0;">运行日志</span>
+            <span class="log-preview">${esc(lastLog)}</span>
+          </div>
+          <div class="utility-row-actions">
+            ${ui.logExpanded ? `
+              <button type="button" onclick="copyLogs()" class="w-btn-std btn-sm">
+                ${ICONS.copy}<span>复制日志</span>
+              </button>
+            ` : ''}
+            <button type="button"
+                    onclick="toggleLogExpander()"
+                    class="w-btn-std btn-sm"
+                    aria-expanded="${ui.logExpanded}">
+              <span>${ui.logExpanded ? '收起日志' : '展开日志'}</span>
+              ${ui.logExpanded ? ICONS.chevronUp : ICONS.chevronDown}
+            </button>
+            <button type="button" onclick="openLogsDir()" class="w-btn-std btn-sm">
+              ${ICONS.folderOpen}<span>打开日志目录</span>
+            </button>
+          </div>
+        </div>
+
+        ${ui.logExpanded ? `
+          <div id="log-scroll-box" class="log-content utility-log-box">
+            ${appState.logs.map(line => `<div class="log-line">${esc(line)}</div>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    </section>
+  `;
+}
+
+function renderMain() {
+  const root = document.getElementById('app-root');
+  root.innerHTML = [
+    renderHeaderSection(),
+    renderAlertBannersSection(),
+    renderSetupSection(),
+    renderQueueSection(),
+    renderLogsSection()
+  ].join('');
 
   if (ui.logExpanded) {
     const box = document.getElementById('log-scroll-box');
@@ -855,7 +824,11 @@ function renderMain() {
   requestAnimationFrame(updateOverlayScrollbar);
 }
 
-/* ---------------- FILE PICKER TREE MODAL (_OCR CONFLICT DETECTION) ---------------- */
+function tsMissingKey() {
+  return Number((appState.token_summary || {}).total || 0) === 0;
+}
+
+/* ---------------- FILE PICKER TREE MODAL + MULTI-CONDITION FILTER ---------------- */
 
 function buildFallbackTree(cands) {
   const groups = new Map();
@@ -927,19 +900,12 @@ function filterTreeNode(node, query) {
     if (sub) matchedChildren.push(sub);
   }
   if (matchedFiles.length === 0 && matchedChildren.length === 0) return null;
-  return {
-    ...node,
-    files: matchedFiles,
-    children: matchedChildren
-  };
+  return { ...node, files: matchedFiles, children: matchedChildren };
 }
 
 function computeNodeStats(node) {
-  let total = 0;
-  let selectable = 0;
-  let selected = 0;
+  let total = 0, selectable = 0, selected = 0;
   const selectablePaths = [];
-
   for (const f of node.files || []) {
     total += 1;
     if (!f.in_queue && !f.unreadable) {
@@ -969,6 +935,15 @@ function findNodeByPath(nodes, targetPath) {
   return null;
 }
 
+function matchesPickerFilterRules(item) {
+  const active = [];
+  if (pickerState.rulePdf) active.push(Boolean(item.has_ocr_pdf));
+  if (pickerState.ruleMd) active.push(Boolean(item.has_ocr_md));
+  if (pickerState.ruleText) active.push(Boolean(item.has_text_layer));
+  if (active.length === 0) return false;
+  return pickerState.matchMode === 'all' ? active.every(Boolean) : active.some(Boolean);
+}
+
 function handleScanResult(scan) {
   if (!scan || scan.cancelled) return;
   const cands = scan.candidates || [];
@@ -978,12 +953,13 @@ function handleScanResult(scan) {
     return;
   }
 
-  // Fast path: exactly 1 single PDF file (not from folder), no existing _OCR conflict, and not already in queue
+  // Fast path: 1 single PDF file (not from folder) with zero existing OCR/text-layer flags
   if (
     !scan.from_folder &&
     cands.length === 1 &&
     !cands[0].has_ocr_pdf &&
     !cands[0].has_ocr_md &&
+    !cands[0].has_text_layer &&
     !cands[0].in_queue &&
     !cands[0].unreadable
   ) {
@@ -991,17 +967,25 @@ function handleScanResult(scan) {
     return;
   }
 
-  // Otherwise open WinUI 3 Tree Checkbox Selection Dialog
   pickerState.candidates = cands;
   pickerState.tree = Array.isArray(scan.tree) && scan.tree.length > 0 ? scan.tree : buildFallbackTree(cands);
-  pickerState.collapsedDirs = new Set(); // Default all folders expanded
+  pickerState.collapsedDirs = new Set();
   pickerState.hasSubfolders = treeHasSubfolders(pickerState.tree);
   pickerState.searchQuery = '';
   pickerState.ocrConflictCount = scan.ocr_conflict_count || 0;
   pickerState.ignoredOcr = scan.ignored_ocr || 0;
   pickerState.selectedPaths = new Set();
 
-  // Default: check all new readable files (leave already-queued or unreadable files unchecked)
+  // Smartly preset exclusion filter checkboxes from current output format
+  const fmt = (appState.options && appState.options.output_format) || 'both';
+  const cntPdf = cands.filter(c => c.has_ocr_pdf).length;
+  const cntMd = cands.filter(c => c.has_ocr_md).length;
+  const cntText = cands.filter(c => c.has_text_layer).length;
+  pickerState.rulePdf = cntPdf > 0 && (fmt === 'both' || fmt === 'pdf');
+  pickerState.ruleMd = cntMd > 0 && (fmt === 'both' || fmt === 'md');
+  pickerState.ruleText = !pickerState.rulePdf && !pickerState.ruleMd && cntText > 0;
+  pickerState.matchMode = 'all';
+
   for (const c of cands) {
     if (!c.in_queue && !c.unreadable) {
       pickerState.selectedPaths.add(c.pdf_path);
@@ -1016,11 +1000,11 @@ function handleScanResult(scan) {
 
 function renderPickerFileRow(item) {
   const checked = pickerState.selectedPaths.has(item.pdf_path);
-  const hasConflict = item.has_ocr_pdf || item.has_ocr_md;
+  const isHit = matchesPickerFilterRules(item);
   const disabled = item.in_queue || item.unreadable;
   const safeAttr = esc(item.pdf_path);
   return `
-    <label class="picker-file-row ${hasConflict ? 'is-conflict' : ''}">
+    <label class="picker-file-row ${isHit ? 'is-conflict' : ''}">
       <input type="checkbox"
              class="picker-checkbox"
              data-path="${safeAttr}"
@@ -1033,7 +1017,8 @@ function renderPickerFileRow(item) {
           ${item.page_count > 0 ? `<span class="w-tag">${item.page_count} 页</span>` : ''}
           ${item.size_mb > 0 ? `<span class="w-tag">${item.size_mb} MB</span>` : ''}
           ${item.has_ocr_pdf ? `<span class="w-tag w-tag-warn">已有 _OCR.pdf</span>` : ''}
-          ${item.has_ocr_md ? `<span class="w-tag w-tag-warn">已有 _OCR.md</span>` : ''}
+          ${item.has_ocr_md ? `<span class="w-tag w-tag-warn">已有 MD</span>` : ''}
+          ${item.has_text_layer ? `<span class="w-tag w-tag-warn">已有文字层</span>` : ''}
           ${item.in_queue ? `<span class="w-tag">已在队列</span>` : ''}
           ${item.unreadable ? `<span class="w-tag w-tag-warn">无法读取</span>` : ''}
         </div>
@@ -1082,12 +1067,10 @@ function renderTreeNode(node, depth, forceExpand) {
 
   let bodyHtml = '';
   if (hasContent && !isCollapsed) {
-    const fileRowsHtml = files.map(renderPickerFileRow).join('');
-    const subNodesHtml = children.map(ch => renderTreeNode(ch, depth + 1, forceExpand)).join('');
     bodyHtml = `
       <div class="tree-children ${depth === 0 ? 'tree-children-root' : ''}">
-        ${fileRowsHtml}
-        ${subNodesHtml}
+        ${files.map(renderPickerFileRow).join('')}
+        ${children.map(ch => renderTreeNode(ch, depth + 1, forceExpand)).join('')}
       </div>
     `;
   }
@@ -1135,17 +1118,65 @@ function renderPickerModal(preserveScroll = true) {
   }
   pickerState.viewTree = viewTree;
 
-  // Summary chips
   const chips = [`<span class="w-tag">共发现 ${cands.length} 本</span>`];
-  if (pickerState.ocrConflictCount > 0) {
-    chips.push(`<span class="w-tag w-tag-warn">${pickerState.ocrConflictCount} 本已有 OCR 文件</span>`);
-  }
   if (pickerState.ignoredOcr > 0) {
-    chips.push(`<span class="w-tag">已自动忽略 ${pickerState.ignoredOcr} 个 _OCR.pdf</span>`);
+    chips.push(`<span class="w-tag">已忽略 ${pickerState.ignoredOcr} 个 _OCR.pdf</span>`);
   }
   document.getElementById('picker-summary-chips').innerHTML = chips.join('');
 
-  // Expand / collapse all button (visible when subfolders exist)
+  // Multi-condition exclusion filter checkbox bar
+  const cntPdf = cands.filter(c => c.has_ocr_pdf).length;
+  const cntMd = cands.filter(c => c.has_ocr_md).length;
+  const cntText = cands.filter(c => c.has_text_layer).length;
+  const filterBar = document.getElementById('picker-filter-bar');
+
+  if (cntPdf + cntMd + cntText > 0) {
+    const activeRules = (pickerState.rulePdf ? 1 : 0) + (pickerState.ruleMd ? 1 : 0) + (pickerState.ruleText ? 1 : 0);
+    const matchedSelected = cands.filter(
+      c => !c.in_queue && !c.unreadable && pickerState.selectedPaths.has(c.pdf_path) && matchesPickerFilterRules(c)
+    );
+    filterBar.classList.remove('hidden');
+    filterBar.innerHTML = `
+      <div class="picker-filter-checks">
+        <label class="picker-filter-opt ${cntPdf === 0 ? 'is-empty' : ''}">
+          <input type="checkbox" ${pickerState.rulePdf ? 'checked' : ''} ${cntPdf === 0 ? 'disabled' : ''}
+                 onchange="pickerState.rulePdf = this.checked; renderPickerModal(true)" />
+          <span>已有 _OCR.pdf（${cntPdf}）</span>
+        </label>
+        <label class="picker-filter-opt ${cntMd === 0 ? 'is-empty' : ''}">
+          <input type="checkbox" ${pickerState.ruleMd ? 'checked' : ''} ${cntMd === 0 ? 'disabled' : ''}
+                 onchange="pickerState.ruleMd = this.checked; renderPickerModal(true)" />
+          <span>已有 MD（${cntMd}）</span>
+        </label>
+        <label class="picker-filter-opt ${cntText === 0 ? 'is-empty' : ''}">
+          <input type="checkbox" ${pickerState.ruleText ? 'checked' : ''} ${cntText === 0 ? 'disabled' : ''}
+                 onchange="pickerState.ruleText = this.checked; renderPickerModal(true)" />
+          <span>PDF 已有文字层（${cntText}）</span>
+        </label>
+      </div>
+      <div class="picker-filter-right">
+        ${activeRules >= 2 ? `
+          <div class="match-seg" title="多条件组合方式">
+            <button type="button" class="match-seg-btn ${pickerState.matchMode === 'all' ? 'is-active' : ''}"
+                    onclick="pickerState.matchMode = 'all'; renderPickerModal(true)">同时满足</button>
+            <button type="button" class="match-seg-btn ${pickerState.matchMode === 'any' ? 'is-active' : ''}"
+                    onclick="pickerState.matchMode = 'any'; renderPickerModal(true)">任一满足</button>
+          </div>
+        ` : ''}
+        <button type="button"
+                id="btn-picker-uncheck-matched"
+                class="w-btn-std btn-sm"
+                ${matchedSelected.length === 0 ? 'disabled' : ''}
+                onclick="pickerUncheckMatched()">
+          一键取消选中（${matchedSelected.length}）
+        </button>
+      </div>
+    `;
+  } else {
+    filterBar.classList.add('hidden');
+    filterBar.innerHTML = '';
+  }
+
   const toggleExpandBtn = document.getElementById('btn-picker-toggle-expand');
   if (toggleExpandBtn) {
     if (pickerState.hasSubfolders) {
@@ -1156,34 +1187,11 @@ function renderPickerModal(preserveScroll = true) {
     }
   }
 
-  // Conflict warning InfoBar inside dialog
-  const bar = document.getElementById('picker-conflict-bar');
-  const uncheckOcrBtn = document.getElementById('btn-picker-uncheck-ocr');
-  if (pickerState.ocrConflictCount > 0) {
-    bar.classList.remove('hidden');
-    uncheckOcrBtn.classList.remove('hidden');
-    bar.innerHTML = `
-      <div class="infobar-warn">
-        <div class="infobar-left">
-          <span class="infobar-icon">${ICONS.warnFilled}</span>
-          <div>
-            <div class="infobar-title">当前目录检测到 ${pickerState.ocrConflictCount} 个文件已存在同名 _OCR.pdf 或 _OCR.md</div>
-            <div class="infobar-desc">已在下方用黄色小标签标出，你可以逐个手动取消勾选，或直接点「一键取消已有 OCR」。</div>
-          </div>
-        </div>
-      </div>
-    `;
-  } else {
-    bar.classList.add('hidden');
-    uncheckOcrBtn.classList.add('hidden');
-  }
-
   if (viewTree.length === 0) {
     listEl.innerHTML = `<div class="empty-queue" style="padding:24px;"><div class="empty-queue-sub">没有匹配筛选条件的文件夹或 PDF 文件</div></div>`;
   } else {
     const forceExpand = Boolean(q);
     listEl.innerHTML = viewTree.map(root => renderTreeNode(root, 0, forceExpand)).join('');
-    // Apply native tri-state indeterminate indicator on partially selected folders
     listEl.querySelectorAll('input.picker-checkbox[data-indeterminate="1"]').forEach(cb => {
       cb.indeterminate = true;
     });
@@ -1213,15 +1221,13 @@ function pickerToggleExpandAll() {
     pickerState.collapsedDirs.clear();
   } else {
     const paths = collectCollapsibleFolderPaths(pickerState.tree, 0, []);
-    // Keep top-level roots expanded if they have subfolders, collapse nested subfolders first
     const subPaths = [];
     for (const root of pickerState.tree) {
       for (const ch of root.children || []) {
         collectCollapsibleFolderPaths([ch], 1, subPaths);
       }
     }
-    const targets = subPaths.length > 0 ? subPaths : paths;
-    pickerState.collapsedDirs = new Set(targets);
+    pickerState.collapsedDirs = new Set(subPaths.length > 0 ? subPaths : paths);
   }
   renderPickerModal(true);
 }
@@ -1267,16 +1273,16 @@ function pickerInvertSelection() {
   renderPickerModal(true);
 }
 
-function pickerUncheckExistingOcr() {
+function pickerUncheckMatched() {
   let removed = 0;
   for (const c of pickerState.candidates) {
-    if ((c.has_ocr_pdf || c.has_ocr_md) && pickerState.selectedPaths.has(c.pdf_path)) {
+    if (pickerState.selectedPaths.has(c.pdf_path) && matchesPickerFilterRules(c)) {
       pickerState.selectedPaths.delete(c.pdf_path);
       removed += 1;
     }
   }
   renderPickerModal(true);
-  showToast(removed > 0 ? `已取消勾选 ${removed} 个已有 OCR 的文件` : '已有 OCR 的文件均已取消勾选');
+  showToast(removed > 0 ? `已取消选中 ${removed} 个命中文件` : '没有需要取消的命中文件');
 }
 
 function closePickerDialog() {
@@ -1323,76 +1329,324 @@ window.__onNativePathsDropped = async function(paths) {
   }
 };
 
-/* ---------------- TOKEN DIALOG ---------------- */
+/* ---------------- FIXED-SIZE 5-TAB SETTINGS CENTER ---------------- */
 
-function renderTokenDialogList() {
-  const container = document.getElementById('token-dialog-list');
-  if (!container) return;
-
-  const tokens = appState.tokens || [];
-  if (tokens.length === 0) {
-    container.innerHTML = `<div class="token-row"><div class="token-row-info"><div class="token-row-head" style="color:var(--w-text-secondary);">尚未添加任何 AI Studio 访问令牌，请在下方输入框粘贴添加</div></div></div>`;
-    return;
-  }
-
-  container.innerHTML = tokens.map((t, idx) => {
-    let pill = `<span class="status-pill w-pill-wait">待命接力</span>`;
-    if (t.status === 'active') pill = `<span class="status-pill w-pill-ok">使用中</span>`;
-    else if (t.status === 'ready') pill = `<span class="status-pill w-pill-ok">可用</span>`;
-    else if (t.status === 'exhausted') pill = `<span class="status-pill w-pill-warn">今日额度已尽</span>`;
-    else if (t.status === 'invalid') pill = `<span class="status-pill w-pill-err">无效或过期</span>`;
-
-    const isTesting = ui.testingTokenId === t.id;
-    return `
-      <div class="token-row">
-        <div class="token-row-info">
-          <div class="token-row-head">
-            <span>Token #${t.index}</span>
-            ${pill}
-            ${t.status === 'exhausted' ? `<span class="w-tag">凌晨 00:00 自动刷新</span>` : ''}
-          </div>
-          <div class="token-masked">${esc(t.masked)}</div>
-          ${t.last_error ? `<div class="token-err">${esc(t.last_error)}</div>` : ''}
-        </div>
-        <div class="token-row-actions">
-          <button type="button" onclick="testSingleToken('${t.id}')" class="w-btn-std btn-sm" ${isTesting || ui.testingAll ? 'disabled' : ''}>
-            ${isTesting ? '测试中' : '测试'}
-          </button>
-          ${t.status === 'exhausted' || t.status === 'invalid' ? `
-            <button type="button" onclick="resetToken('${t.id}')" class="w-btn-std btn-sm">重置</button>
-          ` : ''}
-          ${idx > 0 ? `<button type="button" onclick="moveToken('${t.id}','up')" class="w-btn-subtle icon-only-sm" title="上移优先级">${ICONS.arrowUp}</button>` : ''}
-          ${idx < tokens.length - 1 ? `<button type="button" onclick="moveToken('${t.id}','down')" class="w-btn-subtle icon-only-sm" title="下移优先级">${ICONS.arrowDown}</button>` : ''}
-          <button type="button" onclick="deleteToken('${t.id}')" class="w-btn-subtle icon-only-sm" title="删除">${ICONS.trash}</button>
-        </div>
-      </div>
-    `;
-  }).join('');
+function getSettingsTabs() {
+  const isMac = appState.platform === 'macos';
+  const upd = appState.update_info || {};
+  const tabs = [{ id: 'appearance', label: '外观' }];
+  if (!isMac) tabs.push({ id: 'general', label: '常规' });
+  tabs.push(
+    { id: 'tokens', label: 'API Key' },
+    { id: 'cache', label: '缓存' },
+    { id: 'about', label: '关于', dot: Boolean(upd.has_update) }
+  );
+  return tabs;
 }
 
-/* ---------------- USER ACTIONS ---------------- */
+function openSettingsDialog(tab) {
+  const tabs = getSettingsTabs();
+  const target = tabs.some(t => t.id === tab) ? tab : tabs[0].id;
+  ui.settingsTab = target;
+  ui.settingsOpen = true;
+  ui.openCombo = null;
+  renderMain();
+  renderSettingsModal();
+  document.getElementById('settings-dialog-overlay').classList.remove('hidden');
+}
+
+function closeSettingsDialog() {
+  const draftEl = document.getElementById('token-bulk-input');
+  if (draftEl) ui.tokenDraft = draftEl.value;
+  ui.settingsOpen = false;
+  ui.openCombo = null;
+  document.getElementById('settings-dialog-overlay').classList.add('hidden');
+}
+
+function switchSettingsTab(tabId) {
+  const draftEl = document.getElementById('token-bulk-input');
+  if (draftEl) ui.tokenDraft = draftEl.value;
+  ui.settingsTab = tabId;
+  ui.openCombo = null;
+  renderSettingsModal();
+}
+
+function renderSettingsAppearanceTab() {
+  const app = appState.appearance || {};
+  const acrylicOn = app.acrylic_enabled !== false;
+  const isDark = appState.theme === 'dark';
+  const tintPct = Math.round(Number(isDark ? (app.acrylic_tint_opacity_dark ?? 0.70) : (app.acrylic_tint_opacity_light ?? 0.72)) * 100);
+  const bloomPct = Math.round(Number(app.bloom_opacity ?? 1.0) * 100);
+  const curAccent = appState.accent_color || 'blue';
+
+  return {
+    bodyHtml: `
+      <div class="settings-group">
+        <div class="settings-row">
+          <span class="settings-row-title">外观模式</span>
+          <div class="theme-seg">
+            <button type="button" class="theme-seg-btn ${!isDark ? 'is-active' : ''}" onclick="setThemeMode('light', event)">
+              ${ICONS.sun}<span>浅色</span>
+            </button>
+            <button type="button" class="theme-seg-btn ${isDark ? 'is-active' : ''}" onclick="setThemeMode('dark', event)">
+              ${ICONS.moon}<span>深色</span>
+            </button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">主题色</span>
+          <div class="accent-picker">
+            ${ACCENTS.map(a => {
+              const sw = isDark ? a.dark : a.light;
+              const checkColor = isDark ? '#000' : '#fff';
+              const active = curAccent === a.id;
+              return `
+                <button type="button" class="accent-swatch-btn ${active ? 'is-selected' : ''}" onclick="selectAccentColor('${a.id}')">
+                  <span class="accent-chip" style="background:${sw};color:${checkColor};">${active ? ICONS.check : ''}</span>
+                  <span>${esc(a.name)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">亚克力材质</span>
+          <button type="button" role="switch" aria-label="亚克力材质" aria-checked="${acrylicOn}"
+                  class="w-toggle" onclick="toggleAcrylicEnabled()"></button>
+        </div>
+        <div class="settings-row ${acrylicOn ? '' : 'is-disabled'}">
+          <span class="settings-row-title">亚克力浓度（${isDark ? '深色' : '浅色'}）</span>
+          <div class="slider-ctrl">
+            <input type="range" class="w-slider" min="20" max="96" value="${tintPct}"
+                   ${acrylicOn ? '' : 'disabled'}
+                   oninput="onAcrylicTintInput(this.value)"
+                   onchange="commitAcrylicTint(this.value)" />
+            <span id="tint-val-label" class="slider-val">${tintPct}%</span>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">背景光晕强度</span>
+          <div class="slider-ctrl">
+            <input type="range" class="w-slider" min="0" max="100" value="${bloomPct}"
+                   oninput="onBloomInput(this.value)"
+                   onchange="commitBloomOpacity(this.value)" />
+            <span id="bloom-val-label" class="slider-val">${bloomPct}%</span>
+          </div>
+        </div>
+      </div>
+    `,
+    footerHtml: `<button type="button" class="w-btn-subtle" onclick="resetAppearanceDefaults()">恢复默认</button>`
+  };
+}
+
+function renderSettingsGeneralTab() {
+  const win = appState.window || { close_action: 'ask', tray_notifications: true };
+  return {
+    bodyHtml: `
+      <div class="settings-group">
+        <div class="settings-row">
+          <span class="settings-row-title">关闭窗口时</span>
+          ${fluentCloseActionComboHtml()}
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">后台气泡提醒</span>
+          <button type="button" role="switch" aria-label="后台气泡提醒" aria-checked="${Boolean(win.tray_notifications)}"
+                  class="w-toggle" onclick="toggleTrayNotifications()"></button>
+        </div>
+      </div>
+    `,
+    footerHtml: ''
+  };
+}
+
+function renderSettingsTokensTab() {
+  const tokens = appState.tokens || [];
+  const engine = (appState.options && appState.options.engine) || 'PP-StructureV3';
+  const tokenRowsHtml = tokens.length === 0
+    ? `<div class="token-row"><div class="token-row-info"><div class="token-row-head" style="color:var(--w-text-secondary);">尚未添加 API Key</div></div></div>`
+    : tokens.map((t, idx) => {
+        let pill = `<span class="status-pill w-pill-wait">可用</span>`;
+        if (t.status === 'active') pill = `<span class="status-pill w-pill-ok">使用中</span>`;
+        else if (t.status === 'ready') pill = `<span class="status-pill w-pill-ok">可用</span>`;
+        else if (t.status === 'cooldown') pill = `<span class="status-pill w-pill-warn">冷却 ${t.cooldown_remaining_sec || 60}s</span>`;
+        else if (t.status === 'exhausted') pill = `<span class="status-pill w-pill-warn">今日已尽</span>`;
+        else if (t.status === 'invalid') pill = `<span class="status-pill w-pill-err">无效</span>`;
+        const isTesting = ui.testingTokenId === t.id;
+        return `
+          <div class="token-row">
+            <div class="token-row-info">
+              <div class="token-row-head">
+                <span>Key #${t.index}</span>
+                ${pill}
+                <span class="w-tag">今日 ${Number(t.today_pages || 0)} 页</span>
+              </div>
+              <div class="token-masked">${esc(t.masked)}</div>
+              ${t.last_error ? `<div class="token-err">${esc(t.last_error)}</div>` : ''}
+            </div>
+            <div class="token-row-actions">
+              <button type="button" onclick="testSingleToken('${t.id}')" class="w-btn-std btn-sm" ${isTesting || ui.testingAll ? 'disabled' : ''}>
+                ${isTesting ? '测试中' : '测试'}
+              </button>
+              ${t.status === 'exhausted' || t.status === 'invalid' || t.status === 'cooldown' ? `
+                <button type="button" onclick="resetToken('${t.id}')" class="w-btn-std btn-sm">重置</button>
+              ` : ''}
+              ${idx > 0 ? `<button type="button" onclick="moveToken('${t.id}','up')" class="w-btn-subtle icon-only-sm" title="上移">${ICONS.arrowUp}</button>` : ''}
+              ${idx < tokens.length - 1 ? `<button type="button" onclick="moveToken('${t.id}','down')" class="w-btn-subtle icon-only-sm" title="下移">${ICONS.arrowDown}</button>` : ''}
+              <button type="button" onclick="deleteToken('${t.id}')" class="w-btn-subtle icon-only-sm" title="删除">${ICONS.trash}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+  return {
+    bodyHtml: `
+      <div class="api-status-strip">
+        <span class="section-meta">当前引擎</span>
+        <span class="w-tag w-tag-accent">${esc(engine)}</span>
+        <span class="w-tag">00:00 重置</span>
+        ${helpTipHtml(OPTION_TIPS.api_rule, true)}
+      </div>
+      <div id="token-dialog-list" class="token-list">${tokenRowsHtml}</div>
+      <div>
+        <label for="token-bulk-input" class="field-label">新增 API Key</label>
+        <div class="w-textbox-wrap textarea-wrap">
+          <textarea id="token-bulk-input" rows="2" placeholder="粘贴 API Key，每行一个" class="w-textbox mono-textarea" oninput="ui.tokenDraft = this.value">${esc(ui.tokenDraft)}</textarea>
+        </div>
+      </div>
+    `,
+    footerHtml: `
+      <button type="button" id="btn-test-all-tokens" onclick="testAllTokens()" class="w-btn-std" ${ui.testingAll || tokens.length === 0 ? 'disabled' : ''}>
+        ${ui.testingAll ? '正在测试...' : '测试全部'}
+      </button>
+      <div class="dialog-footer-actions">
+        <button type="button" id="btn-save-tokens" onclick="saveBulkTokens()" class="w-btn-accent min-w-96">添加并保存</button>
+      </div>
+    `
+  };
+}
+
+function renderSettingsCacheTab() {
+  const ci = appState.cache_info || {};
+  const totalBytes = Number(ci.total_bytes || 0);
+  const isEmpty = totalBytes === 0 && Number(ci.book_dirs || 0) === 0 && Number(ci.file_count || 0) === 0;
+  const clearDisabled = appState.queue_running || isEmpty;
+  return {
+    bodyHtml: `
+      <div class="cache-panel-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:13px;font-weight:600;">OCR 缓存</span>
+          <span class="w-tag">${isEmpty ? '当前为空' : `当前占用 ${fmtBytes(totalBytes)}`}</span>
+        </div>
+        <div class="cache-path-text">${esc(ci.cache_dir || '')}</div>
+        <div class="cache-btn-row">
+          <button type="button" onclick="openClearCacheDialog()" class="w-btn-std btn-sm" ${clearDisabled ? 'disabled' : ''}>
+            ${ICONS.trash}<span>清空缓存</span>
+          </button>
+          <button type="button" onclick="openChangeCacheDirDialog()" class="w-btn-std btn-sm" ${appState.queue_running ? 'disabled' : ''}>
+            ${ICONS.folderEdit}<span>修改目录</span>
+          </button>
+          <button type="button" onclick="openCacheDir()" class="w-btn-std btn-sm">
+            ${ICONS.folderOpen}<span>打开目录</span>
+          </button>
+        </div>
+      </div>
+    `,
+    footerHtml: ''
+  };
+}
+
+function renderSettingsAboutTab() {
+  const upd = appState.update_info || {};
+  const repoUrl = appState.github_url || upd.repo_url || 'https://github.com/OMICRON1156/unSCAN';
+  const releaseUrl = upd.release_url || `${repoUrl}/releases`;
+  const statusText = ui.checkingUpdates ? '正在检查更新...' : (upd.status_text || `当前版本 ${appState.version || 'v0.2.0'}`);
+
+  return {
+    bodyHtml: `
+      <div class="about-hero">
+        <div class="about-brand">
+          <img src="/app-icon.png?v=8" alt="" class="about-icon" />
+          <div class="about-name">unSCAN</div>
+        </div>
+        <button type="button" class="w-btn-std btn-sm" onclick="openExternalUrl('${esc(repoUrl)}')">
+          <span>GitHub 仓库</span>${ICONS.external}
+        </button>
+      </div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <span class="settings-row-title">${esc(statusText)}</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${upd.has_update ? `
+              <button type="button" class="w-btn-accent btn-sm" onclick="openExternalUrl('${esc(releaseUrl)}')">
+                <span>前往下载</span>${ICONS.external}
+              </button>
+            ` : ''}
+            <button type="button" class="w-btn-std btn-sm" ${ui.checkingUpdates ? 'disabled' : ''} onclick="checkUpdatesNow()">
+              ${ui.checkingUpdates ? '检查中...' : '检查更新'}
+            </button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-title">启动时自动检查更新</span>
+          <button type="button" role="switch" aria-label="启动时自动检查更新"
+                  aria-checked="${Boolean(appState.auto_check_updates)}"
+                  class="w-toggle" onclick="toggleAutoCheckUpdates()"></button>
+        </div>
+      </div>
+    `,
+    footerHtml: ''
+  };
+}
+
+function renderSettingsModal() {
+  const tabsBar = document.getElementById('settings-tabs-bar');
+  const body = document.getElementById('settings-panel-body');
+  const footer = document.getElementById('settings-dialog-footer');
+  if (!tabsBar || !body || !footer) return;
+
+  const tabs = getSettingsTabs();
+  if (!tabs.some(t => t.id === ui.settingsTab)) ui.settingsTab = tabs[0].id;
+
+  tabsBar.innerHTML = tabs.map(tb => `
+    <button type="button"
+            role="tab"
+            aria-selected="${ui.settingsTab === tb.id}"
+            class="settings-tab ${ui.settingsTab === tb.id ? 'is-active' : ''}"
+            onclick="switchSettingsTab('${tb.id}')">
+      <span>${esc(tb.label)}</span>
+      ${tb.dot ? `<span class="update-dot"></span>` : ''}
+    </button>
+  `).join('');
+
+  const tabRenderers = {
+    appearance: renderSettingsAppearanceTab,
+    general: renderSettingsGeneralTab,
+    tokens: renderSettingsTokensTab,
+    cache: renderSettingsCacheTab,
+    about: renderSettingsAboutTab
+  };
+  const { bodyHtml, footerHtml } = (tabRenderers[ui.settingsTab] || renderSettingsAppearanceTab)();
+  body.innerHTML = bodyHtml;
+  footer.innerHTML = footerHtml;
+  footer.classList.toggle('hidden', !footerHtml);
+}
+
+/* ---------------- APPEARANCE, THEME, WINDOW & ABOUT ACTIONS ---------------- */
 
 function syncThemeDomOnly(theme) {
   const mode = theme === 'dark' ? 'dark' : 'light';
   appState.theme = mode;
-  document.body.setAttribute('data-theme', mode);
-  const btn = document.getElementById('btn-theme-toggle');
-  if (btn) {
-    const label = mode === 'light' ? '切换到深色模式' : '切换到浅色模式';
-    btn.innerHTML = mode === 'light' ? ICONS.moon : ICONS.sun;
-    btn.title = label;
-    btn.setAttribute('aria-label', label);
-  }
+  applyAppearance();
+  if (ui.settingsOpen) renderSettingsModal();
 }
 
-async function toggleTheme(evt) {
-  if (ui.themeSwitching) return;
+async function setThemeMode(targetTheme, evt) {
+  const next = targetTheme === 'dark' ? 'dark' : 'light';
   const prev = appState.theme || 'light';
-  const next = prev === 'light' ? 'dark' : 'light';
+  if (next === prev || ui.themeSwitching) return;
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rootEl = document.documentElement;
-
   let savePromise = null;
   const persistTheme = () => {
     if (!savePromise) {
@@ -1403,17 +1657,8 @@ async function toggleTheme(evt) {
 
   if (!reduceMotion && typeof document.startViewTransition === 'function') {
     ui.themeSwitching = true;
-    let x = window.innerWidth - 46;
-    let y = 52;
-    const btn = document.getElementById('btn-theme-toggle');
-    if (btn && btn.getBoundingClientRect) {
-      const rect = btn.getBoundingClientRect();
-      x = Math.round(rect.left + rect.width / 2);
-      y = Math.round(rect.top + rect.height / 2);
-    } else if (evt && typeof evt.clientX === 'number' && evt.clientX > 0) {
-      x = Math.round(evt.clientX);
-      y = Math.round(evt.clientY);
-    }
+    const x = evt && typeof evt.clientX === 'number' && evt.clientX > 0 ? Math.round(evt.clientX) : Math.round(window.innerWidth / 2);
+    const y = evt && typeof evt.clientY === 'number' && evt.clientY > 0 ? Math.round(evt.clientY) : Math.round(window.innerHeight / 2);
     const endRadius = Math.ceil(Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
@@ -1430,26 +1675,12 @@ async function toggleTheme(evt) {
 
     transition.ready.then(() => {
       persistTheme();
-      const timing = {
-        duration: 340,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        fill: 'forwards'
-      };
+      const timing = { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' };
       rootEl.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`
-          ]
-        },
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
         { ...timing, pseudoElement: '::view-transition-new(root)' }
       );
-      rootEl.animate(
-        {
-          '--vt-r': ['0px', `${endRadius}px`]
-        },
-        timing
-      );
+      rootEl.animate({ '--vt-r': ['0px', `${endRadius}px`] }, timing);
     }).catch(() => {});
 
     try {
@@ -1474,6 +1705,143 @@ async function toggleTheme(evt) {
     showToast('切换主题失败：' + e.message);
   }
 }
+
+async function selectAccentColor(accentId) {
+  appState.accent_color = accentId;
+  applyAppearance();
+  if (ui.settingsOpen) renderSettingsModal();
+  try {
+    const res = await api('/api/theme', 'POST', { accent_color: accentId });
+    if (res.snapshot) applySnapshot(res.snapshot);
+  } catch (e) {
+    showToast('更新主题色失败：' + e.message);
+  }
+}
+
+async function toggleAcrylicEnabled() {
+  const next = !(appState.appearance && appState.appearance.acrylic_enabled !== false);
+  try {
+    const res = await api('/api/appearance', 'POST', { acrylic_enabled: next });
+    if (res.snapshot) applySnapshot(res.snapshot);
+  } catch (e) {
+    showToast('更新亚克力设置失败：' + e.message);
+  }
+}
+
+function onAcrylicTintInput(val) {
+  const num = Number(val) / 100;
+  if (!appState.appearance) appState.appearance = {};
+  if (appState.theme === 'dark') appState.appearance.acrylic_tint_opacity_dark = num;
+  else appState.appearance.acrylic_tint_opacity_light = num;
+  const lbl = document.getElementById('tint-val-label');
+  if (lbl) lbl.textContent = `${val}%`;
+  applyAppearance();
+}
+
+async function commitAcrylicTint(val) {
+  const num = Number(val) / 100;
+  const patch = appState.theme === 'dark'
+    ? { acrylic_tint_opacity_dark: num }
+    : { acrylic_tint_opacity_light: num };
+  try {
+    const res = await api('/api/appearance', 'POST', patch);
+    if (res.snapshot) applySnapshot(res.snapshot);
+  } catch (e) {
+    showToast('保存亚克力浓度失败：' + e.message);
+  }
+}
+
+function onBloomInput(val) {
+  const num = Number(val) / 100;
+  if (!appState.appearance) appState.appearance = {};
+  appState.appearance.bloom_opacity = num;
+  const lbl = document.getElementById('bloom-val-label');
+  if (lbl) lbl.textContent = `${val}%`;
+  applyAppearance();
+}
+
+async function commitBloomOpacity(val) {
+  const num = Number(val) / 100;
+  try {
+    const res = await api('/api/appearance', 'POST', { bloom_opacity: num });
+    if (res.snapshot) applySnapshot(res.snapshot);
+  } catch (e) {
+    showToast('保存光晕强度失败：' + e.message);
+  }
+}
+
+async function resetAppearanceDefaults() {
+  try {
+    const res = await api('/api/appearance', 'POST', { reset: true });
+    if (res.snapshot) applySnapshot(res.snapshot);
+    showToast('已恢复默认外观数值');
+  } catch (e) {
+    showToast('恢复默认失败：' + e.message);
+  }
+}
+
+function toggleSettingsCombo(key) {
+  ui.openCombo = ui.openCombo === key ? null : key;
+  renderSettingsModal();
+}
+
+async function selectCloseAction(actionId) {
+  ui.openCombo = null;
+  try {
+    const res = await api('/api/window/prefs', 'POST', { close_action: actionId });
+    if (res.snapshot) applySnapshot(res.snapshot);
+  } catch (e) {
+    showToast('保存关闭偏好失败：' + e.message);
+  }
+}
+
+async function toggleTrayNotifications() {
+  const cur = Boolean(appState.window && appState.window.tray_notifications);
+  try {
+    const res = await api('/api/window/prefs', 'POST', { tray_notifications: !cur });
+    if (res.snapshot) applySnapshot(res.snapshot);
+  } catch (e) {
+    showToast('保存通知设置失败：' + e.message);
+  }
+}
+
+async function checkUpdatesNow() {
+  ui.checkingUpdates = true;
+  renderSettingsModal();
+  try {
+    const res = await api('/api/updates/check', 'POST');
+    if (res.snapshot) applySnapshot(res.snapshot);
+    const info = res.update_info || {};
+    if (info.has_update) showToast(`发现新版本 ${info.latest_version}`);
+    else if (info.ok) showToast(`当前已是最新版本`);
+    else showToast(info.error || '检查更新失败');
+  } catch (e) {
+    showToast('检查更新失败：' + e.message);
+  } finally {
+    ui.checkingUpdates = false;
+    if (ui.settingsOpen) renderSettingsModal();
+  }
+}
+
+async function toggleAutoCheckUpdates() {
+  const next = !Boolean(appState.auto_check_updates);
+  try {
+    const res = await api('/api/updates/prefs', 'POST', { auto_check_updates: next });
+    if (res.snapshot) applySnapshot(res.snapshot);
+  } catch (e) {
+    showToast('保存更新设置失败：' + e.message);
+  }
+}
+
+async function openExternalUrl(url) {
+  try {
+    await api('/api/open-external', 'POST', { url });
+  } catch (e) {
+    showToast('打开链接失败：' + e.message);
+  }
+}
+
+/* ---------------- OPTIONS, QUEUE & TOKEN ACTIONS ---------------- */
 
 async function updateOptionPatch(patch, successMsg, failPrefix) {
   if (appState.options_locked) {
@@ -1550,11 +1918,19 @@ async function pickNativeFolder() {
   }
 }
 
-async function restorePreviousSession() {
+async function restorePreviousSession(autoStart = false) {
   try {
-    const res = await api('/api/session/restore', 'POST');
+    const res = await api('/api/session/restore', 'POST', { auto_start: Boolean(autoStart) });
+    if (autoStart && res.started) {
+      ui.setupExpanded = false;
+      ui.openCombo = null;
+    }
     applySnapshot(res.snapshot);
-    showToast(`已恢复上一批未完工的 ${res.restored} 本 PDF 到队列`);
+    if (autoStart) {
+      showToast(res.started ? `已恢复 ${res.restored} 本未完成队列并开始处理` : (res.message || `已恢复 ${res.restored} 本未完成队列`));
+    } else {
+      showToast(`已恢复上次未完成的 ${res.restored} 本 PDF 到队列`);
+    }
   } catch (e) {
     showToast('恢复失败：' + e.message);
   }
@@ -1642,13 +2018,35 @@ async function confirmClearQueue() {
   }
 }
 
+window.__openCloseChoiceDialog = function() {
+  const chk = document.getElementById('chk-remember-close');
+  if (chk) chk.checked = false;
+  document.getElementById('close-choice-overlay').classList.remove('hidden');
+};
+
+function closeCloseChoiceDialog() {
+  document.getElementById('close-choice-overlay').classList.add('hidden');
+}
+
+function submitCloseChoice(action) {
+  const chk = document.getElementById('chk-remember-close');
+  const remember = Boolean(chk && chk.checked);
+  closeCloseChoiceDialog();
+  const apiBridge = getNativeApi();
+  if (apiBridge && apiBridge.choose_close_action) {
+    apiBridge.choose_close_action(action, remember);
+  } else if (action === 'exit') {
+    shutdownService();
+  }
+}
+
 window.__openExitConfirmDialog = function() {
   const running = (appState.tasks || []).find(t => t.status === 'running');
   const desc = document.getElementById('exit-confirm-desc');
   if (desc) {
     desc.textContent = running
-      ? `当前正在识别「${running.display_name}」，直接退出会中断当前分包处理。`
-      : '当前仍有 PDF 正在处理中，直接退出会中断当前正在识别的分包。';
+      ? `正在识别「${running.display_name}」，直接退出会中断当前分包，已完成进度已自动保存。`
+      : '直接退出将中断当前分包，已完成的分包进度已自动保存。';
   }
   document.getElementById('exit-confirm-overlay').classList.remove('hidden');
 };
@@ -1707,43 +2105,33 @@ async function dismissExhausted() {
 function copyLogs() {
   const text = (appState.logs || []).join('\n');
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => showToast('已复制全部运行日志（令牌已自动脱敏）'));
+    navigator.clipboard.writeText(text).then(() => showToast('已复制全部运行日志'));
   } else {
     showToast('请手动在日志框内选中复制');
   }
 }
 
-function openTokenDialog() {
-  ui.openCombo = null;
-  renderMain();
-  renderTokenDialogList();
-  document.getElementById('token-dialog-overlay').classList.remove('hidden');
-}
-
-function closeTokenDialog() {
-  document.getElementById('token-dialog-overlay').classList.add('hidden');
-}
-
 async function saveBulkTokens() {
   const ta = document.getElementById('token-bulk-input');
-  const raw = ta.value.trim();
+  const raw = (ta ? ta.value : ui.tokenDraft || '').trim();
   if (!raw) {
-    closeTokenDialog();
+    showToast('请先粘贴 API Key');
     return;
   }
   try {
     const res = await api('/api/tokens/add', 'POST', { raw_text: raw });
-    ta.value = '';
+    ui.tokenDraft = '';
+    if (ta) ta.value = '';
     applySnapshot(res.snapshot);
-    showToast(res.added > 0 ? `已保存 ${res.added} 个新令牌` : '未检测到新的不重复令牌');
+    showToast(res.added > 0 ? `已保存 ${res.added} 个新 API Key` : '未检测到新的不重复 API Key');
   } catch (e) {
-    showToast('保存令牌失败：' + e.message);
+    showToast('保存 API Key 失败：' + e.message);
   }
 }
 
 async function testSingleToken(id) {
   ui.testingTokenId = id;
-  renderTokenDialogList();
+  if (ui.settingsOpen) renderSettingsModal();
   try {
     const res = await api(`/api/tokens/${id}/test`, 'POST');
     applySnapshot(res.snapshot);
@@ -1752,27 +2140,22 @@ async function testSingleToken(id) {
     showToast('测试失败：' + e.message);
   } finally {
     ui.testingTokenId = null;
-    renderTokenDialogList();
+    if (ui.settingsOpen) renderSettingsModal();
   }
 }
 
 async function testAllTokens() {
   ui.testingAll = true;
-  const btn = document.getElementById('btn-test-all-tokens');
-  btn.disabled = true;
-  btn.textContent = '正在测试...';
-  renderTokenDialogList();
+  if (ui.settingsOpen) renderSettingsModal();
   try {
     const res = await api('/api/tokens/test-all', 'POST');
     applySnapshot(res.snapshot);
-    showToast(`全部测试完成：${res.ok_count} / ${res.total} 个令牌可用`);
+    showToast(`全部测试完成：${res.ok_count} / ${res.total} 个鉴权正常`);
   } catch (e) {
     showToast('测试失败：' + e.message);
   } finally {
     ui.testingAll = false;
-    btn.disabled = false;
-    btn.textContent = '测试全部';
-    renderTokenDialogList();
+    if (ui.settingsOpen) renderSettingsModal();
   }
 }
 
@@ -1789,7 +2172,7 @@ async function resetToken(id) {
   try {
     const res = await api(`/api/tokens/${id}/reset`, 'POST');
     applySnapshot(res.snapshot);
-    showToast('已重置该令牌状态为可用');
+    showToast('已重置该 API Key 状态为可用');
   } catch (e) {
     showToast('重置失败：' + e.message);
   }
@@ -1819,9 +2202,7 @@ function openChangeCacheDirDialog() {
   }
   const ci = appState.cache_info || {};
   const pathEl = document.getElementById('cache-dir-current-path');
-  if (pathEl) {
-    pathEl.textContent = ci.cache_dir ? `当前目录：${ci.cache_dir}` : '';
-  }
+  if (pathEl) pathEl.textContent = ci.cache_dir ? `当前目录：${ci.cache_dir}` : '';
   document.getElementById('cache-dir-overlay').classList.remove('hidden');
 }
 
@@ -1834,9 +2215,7 @@ async function confirmChangeCacheDir() {
   if (btn) btn.disabled = true;
   try {
     const picked = await api('/api/cache/pick-dir', 'POST');
-    if (picked.cancelled || !picked.path) {
-      return;
-    }
+    if (picked.cancelled || !picked.path) return;
     const res = await api('/api/cache/set-dir', 'POST', { path: picked.path });
     if (res.snapshot) applySnapshot(res.snapshot);
     closeChangeCacheDirDialog();
@@ -1855,17 +2234,10 @@ function openClearCacheDialog() {
   }
   const ci = appState.cache_info || {};
   const sizeText = fmtBytes(ci.total_bytes || 0);
-  const chunkCount = Number(ci.chunk_count || 0);
   const descEl = document.getElementById('cache-clear-desc');
   const metaEl = document.getElementById('cache-clear-size-meta');
-  if (descEl) {
-    descEl.textContent = chunkCount > 0
-      ? `当前缓存目录内有 ${chunkCount} 个未完成断点分包，共占用 ${sizeText}。清空后，尚未完工的文件下次将从第 1 页重新识别。`
-      : `当前缓存目录共占用 ${sizeText}，确认要彻底清理吗？`;
-  }
-  if (metaEl) {
-    metaEl.textContent = `预计释放 ${sizeText}`;
-  }
+  if (descEl) descEl.textContent = `将删除未完工分包缓存（${sizeText}），不影响已生成的成果与配置。`;
+  if (metaEl) metaEl.textContent = `预计释放 ${sizeText}`;
   document.getElementById('cache-clear-overlay').classList.remove('hidden');
 }
 
@@ -1897,7 +2269,7 @@ async function shutdownService() {
   }
 }
 
-/* ---------------- WINDOWS 11 FLUENT CHROME & AUTO-EXPANDING OVERLAY SCROLLBAR ---------------- */
+/* ---------------- WINDOWS 11 FLUENT CHROME & OVERLAY SCROLLBAR ---------------- */
 
 const CAPTION_SVG_MAX = `<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1.5" y="1.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1"/></svg>`;
 const CAPTION_SVG_RESTORE = `<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1.5" y="3" width="5.8" height="5.8" rx="0.9" stroke="currentColor" stroke-width="1"/><path d="M3.2 3V2.1a.9.9 0 01.9-.9h3.8a.9.9 0 01.9.9v3.8a.9.9 0 01-.9.9H7.3" stroke="currentColor" stroke-width="1"/></svg>`;
@@ -1949,32 +2321,22 @@ function initNativeWindowChrome() {
   }
 
   if (dragBar) {
-    let pendingDrag = false;
-    let startX = 0;
-    let startY = 0;
-
+    let pendingDrag = false, startX = 0, startY = 0;
     dragBar.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       pendingDrag = true;
       startX = e.screenX;
       startY = e.screenY;
     });
-
     window.addEventListener('mousemove', (e) => {
       if (!pendingDrag) return;
       if (Math.abs(e.screenX - startX) >= 3 || Math.abs(e.screenY - startY) >= 3) {
         pendingDrag = false;
         const apiBridge = getNativeApi();
-        if (apiBridge && apiBridge.start_drag) {
-          apiBridge.start_drag();
-        }
+        if (apiBridge && apiBridge.start_drag) apiBridge.start_drag();
       }
     });
-
-    window.addEventListener('mouseup', () => {
-      pendingDrag = false;
-    });
-
+    window.addEventListener('mouseup', () => { pendingDrag = false; });
     dragBar.addEventListener('dblclick', async () => {
       pendingDrag = false;
       const apiBridge = getNativeApi();
@@ -1987,22 +2349,18 @@ function initNativeWindowChrome() {
     });
   }
 
-  // 8-direction invisible edge/corner resize strips
   document.querySelectorAll('.resize-edge').forEach((el) => {
     el.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
       const edge = el.getAttribute('data-edge');
       const apiBridge = getNativeApi();
-      if (edge && apiBridge && apiBridge.start_resize) {
-        apiBridge.start_resize(edge);
-      }
+      if (edge && apiBridge && apiBridge.start_resize) apiBridge.start_resize(edge);
     });
   });
 }
 
 let overlaySbFadeTimer = null;
-
 function updateOverlayScrollbar() {
   const viewport = document.getElementById('app-scroll-viewport');
   const track = document.getElementById('fluent-overlay-sb');
@@ -2012,7 +2370,6 @@ function updateOverlayScrollbar() {
   const scrollH = viewport.scrollHeight;
   const clientH = viewport.clientHeight;
   const maxScroll = scrollH - clientH;
-
   if (maxScroll <= 2) {
     track.classList.add('hidden');
     return;
@@ -2025,10 +2382,8 @@ function updateOverlayScrollbar() {
   const thumbH = Math.max(36, Math.round((clientH / scrollH) * trackH));
   const maxThumbTop = Math.max(0, trackH - thumbH);
   const ratio = viewport.scrollTop / maxScroll;
-  const thumbTop = Math.round(ratio * maxThumbTop);
-
   thumb.style.height = `${thumbH}px`;
-  thumb.style.transform = `translateY(${thumbTop}px)`;
+  thumb.style.transform = `translateY(${Math.round(ratio * maxThumbTop)}px)`;
 }
 
 function initFluentOverlayScrollbar() {
@@ -2042,9 +2397,7 @@ function initFluentOverlayScrollbar() {
     updateOverlayScrollbar();
     track.classList.add('is-scrolling');
     clearTimeout(overlaySbFadeTimer);
-    overlaySbFadeTimer = setTimeout(() => {
-      track.classList.remove('is-scrolling');
-    }, 900);
+    overlaySbFadeTimer = setTimeout(() => track.classList.remove('is-scrolling'), 900);
   }, { passive: true });
 
   window.addEventListener('resize', () => requestAnimationFrame(updateOverlayScrollbar));
@@ -2054,11 +2407,7 @@ function initFluentOverlayScrollbar() {
     ro.observe(viewport);
   }
 
-  // Smooth mouse drag on Fluent overlay scrollbar thumb
-  let dragging = false;
-  let dragStartY = 0;
-  let dragStartScrollTop = 0;
-
+  let dragging = false, dragStartY = 0, dragStartScrollTop = 0;
   thumb.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -2068,33 +2417,24 @@ function initFluentOverlayScrollbar() {
     dragStartScrollTop = viewport.scrollTop;
     track.classList.add('is-dragging');
   });
-
   window.addEventListener('mousemove', (e) => {
     if (!dragging) return;
     const trackH = track.clientHeight - 4;
     const thumbH = thumb.offsetHeight;
     const maxThumbTop = Math.max(1, trackH - thumbH);
     const maxScroll = Math.max(1, viewport.scrollHeight - viewport.clientHeight);
-    const deltaY = e.clientY - dragStartY;
-    viewport.scrollTop = dragStartScrollTop + (deltaY / maxThumbTop) * maxScroll;
+    viewport.scrollTop = dragStartScrollTop + ((e.clientY - dragStartY) / maxThumbTop) * maxScroll;
   });
-
   window.addEventListener('mouseup', () => {
     if (!dragging) return;
     dragging = false;
     track.classList.remove('is-dragging');
   });
-
-  // Click on track jumps cleanly to that scroll position
   track.addEventListener('mousedown', (e) => {
     if (e.target === thumb || e.button !== 0) return;
     const rect = track.getBoundingClientRect();
-    const clickY = e.clientY - rect.top;
-    const ratio = Math.max(0, Math.min(1, clickY / Math.max(1, rect.height)));
-    viewport.scrollTo({
-      top: ratio * (viewport.scrollHeight - viewport.clientHeight),
-      behavior: 'smooth'
-    });
+    const ratio = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+    viewport.scrollTo({ top: ratio * (viewport.scrollHeight - viewport.clientHeight), behavior: 'smooth' });
   });
 }
 
@@ -2108,9 +2448,7 @@ function connectSSE() {
       if (msg.type === 'state' && msg.snapshot) {
         applySnapshot(msg.snapshot);
       } else if (msg.type === 'theme' && msg.theme) {
-        if (msg.theme !== appState.theme) {
-          syncThemeDomOnly(msg.theme);
-        }
+        if (msg.theme !== appState.theme) syncThemeDomOnly(msg.theme);
       } else if (msg.type === 'log' && msg.line) {
         appState.logs.push(msg.line);
         if (appState.logs.length > 500) appState.logs = appState.logs.slice(-500);
@@ -2150,16 +2488,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   initNativeWindowChrome();
   initFluentOverlayScrollbar();
 
-  bindDialogClose('btn-close-token-x', 'btn-close-token-cancel', closeTokenDialog);
-  document.getElementById('btn-save-tokens').onclick = saveBulkTokens;
-  document.getElementById('btn-test-all-tokens').onclick = testAllTokens;
+  bindDialogClose('btn-close-settings-x', null, closeSettingsDialog);
 
   bindDialogClose('btn-close-picker-x', 'btn-picker-cancel', closePickerDialog);
   document.getElementById('btn-picker-confirm').onclick = confirmPickerDialog;
   document.getElementById('btn-picker-toggle-expand').onclick = pickerToggleExpandAll;
   document.getElementById('btn-picker-all').onclick = pickerSelectAll;
   document.getElementById('btn-picker-invert').onclick = pickerInvertSelection;
-  document.getElementById('btn-picker-uncheck-ocr').onclick = pickerUncheckExistingOcr;
   document.getElementById('picker-search-input').addEventListener('input', (e) => {
     pickerState.searchQuery = e.target.value || '';
     renderPickerModal(false);
@@ -2174,29 +2509,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindDialogClose('btn-close-queue-clear-x', 'btn-cancel-clear-queue', closeClearQueueDialog);
   document.getElementById('btn-confirm-clear-queue').onclick = confirmClearQueue;
 
+  bindDialogClose('btn-close-choice-x', 'btn-close-choice-cancel', closeCloseChoiceDialog);
+  document.getElementById('btn-close-choice-exit').onclick = () => submitCloseChoice('exit');
+  document.getElementById('btn-close-choice-tray').onclick = () => submitCloseChoice('tray');
+
   bindDialogClose('btn-close-exit-x', 'btn-cancel-exit-app', closeExitConfirmDialog);
   document.getElementById('btn-confirm-exit-app').onclick = confirmExitApp;
 
-  // Live 1-second ticking timer for running PDF tasks
   setInterval(updateRunningTaskTimers, 1000);
-
-  // Keep midnight quota countdown fresh every minute when exhausted banner is visible
   setInterval(() => {
     if (appState.tokens_exhausted_alert) renderMain();
   }, 60000);
 
-  // Auto-clear drag highlight if pointer leaves or returns without drop
   document.addEventListener('dragleave', (e) => {
-    if (e.relatedTarget === null) {
-      window.__setDropActive(false);
-    }
+    if (e.relatedTarget === null) window.__setDropActive(false);
   });
   window.addEventListener('blur', () => window.__setDropActive(false));
   document.addEventListener('mousemove', () => {
     if (ui.dropActive) window.__setDropActive(false);
   });
 
-  // Visual drag highlight fallback in browser mode (native drops handled by pywebview)
   document.addEventListener('dragover', (e) => {
     if (!appState.is_desktop) {
       e.preventDefault();
@@ -2207,7 +2539,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!appState.is_desktop) {
       e.preventDefault();
       window.__setDropActive(false);
-      showToast('浏览器模式受安全限制无法直读拖入路径，请使用原生窗口启动或点击右侧按钮');
+      showToast('请点击「添加 PDF / 添加文件夹」或从桌面版直接拖放文件');
     }
   });
 
@@ -2215,34 +2547,35 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (ui.openCombo) {
       ui.openCombo = null;
       renderMain();
+      if (ui.settingsOpen) renderSettingsModal();
     }
   });
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (ui.openCombo) {
         ui.openCombo = null;
         renderMain();
-      } else if (!document.getElementById('exit-confirm-overlay').classList.contains('hidden')) {
-        closeExitConfirmDialog();
-      } else if (!document.getElementById('queue-clear-overlay').classList.contains('hidden')) {
-        closeClearQueueDialog();
-      } else if (!document.getElementById('cache-dir-overlay').classList.contains('hidden')) {
-        closeChangeCacheDirDialog();
-      } else if (!document.getElementById('cache-clear-overlay').classList.contains('hidden')) {
-        closeClearCacheDialog();
-      } else if (!document.getElementById('picker-dialog-overlay').classList.contains('hidden')) {
-        closePickerDialog();
-      } else if (!document.getElementById('token-dialog-overlay').classList.contains('hidden')) {
-        closeTokenDialog();
+        if (ui.settingsOpen) renderSettingsModal();
+        return;
       }
+      closeExitConfirmDialog();
+      closeCloseChoiceDialog();
+      closeClearQueueDialog();
+      closeChangeCacheDirDialog();
+      closeClearCacheDialog();
+      closePickerDialog();
+      closeSettingsDialog();
     }
   });
 
   try {
     const snap = await api('/api/state');
+    document.documentElement.classList.add('is-theme-switching');
     applySnapshot(snap);
-  } catch (_) {
-    renderMain();
+    requestAnimationFrame(() => document.documentElement.classList.remove('is-theme-switching'));
+  } catch (e) {
+    showToast('连接本机服务失败：' + e.message);
   }
   connectSSE();
 });

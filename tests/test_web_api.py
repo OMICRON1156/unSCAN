@@ -25,26 +25,33 @@ def test_ui_assets_have_correct_title_and_zero_middle_dot_separators():
 
     assert "<title>unSCAN</title>" in html
     assert ">unSCAN<" in html
+    assert "settings-dialog-overlay" in html and "content-dialog-settings" in html
+    assert "close-choice-overlay" in html and "picker-filter-bar" in html
     assert "cache-dir-overlay" in html and "btn-confirm-change-cache-dir" in html
     assert "unSCAN powered by Paddle OCR" in js
-    assert "API Key 管理" in js and "helpTipHtml" in js and "updateRunningTaskTimers" in js
-    assert "brand-lockup" in js and "brand-wordmark" in js and "theme-icon-btn" in js
-    assert "ICONS.copy" in js
+    assert "服务运行中" not in js
+    assert "强制覆盖现有文字层" in js and "CCITT压缩" in js
+    assert "恢复队列并直接开始" in js
+    assert "task-dir-link" in js and 'onclick="openFolder(\'${t.id}\')" class="w-btn-std' not in js
+    assert "bookStatusPillClass" in js and "w-pill-mono" in css
+    assert "黛紫" in js and 'data-accent="purple"' in css
+    assert 'data-accent="red"' not in css
+    assert "亚克力浓度" in js and "背景光晕强度" in js
+    assert "启动时自动检查更新" in js and "GitHub 仓库" in js
+    assert "开源协议" not in js
+    assert "content-dialog-settings" in css and "height: 516px;" in css
     assert "corner-shape" in css and "--cs: squircle" in css
     assert "--r-card: 24px;" in css and "--r-drop: 12px;" in css
     assert "--w-dialog-bg: #ffffff;" in css and "--w-dialog-bg: #2b2b2b;" in css
-    assert ".w-btn-std.theme-icon-btn" in css and "border-radius: 50%;" in css
     assert "aspect-ratio: 1 / 1;" in css and ".dialog-header > div" in css
+    assert "font-weight: 400;" in css
     assert "border-radius: 4px;" not in css
-    assert "drop-zone" in js and "split-workspace" in js and "upload-btn-pair" in js
-    assert "OUTPUT_FORMATS" in js and "toggleSetupSection" in js
     assert "DEFAULT_VISIBLE_TASKS = 5" in js and "toggleQueueExpandAll" in js
-    assert "picker-dialog-overlay" in html and "btn-picker-uncheck-ocr" in html
-    assert "restorePreviousSession" in js and "openLogsDir" in js
-    # User explicitly forbade any middle-dot '·' separators across the UI
-    assert "·" not in html
-    assert "·" not in js
-    assert "·" not in css
+    assert "pickerUncheckMatched" in js and "PDF 已有文字层" in js
+    # User explicitly forbade any middle-dot separator across the UI
+    assert "\u00b7" not in html
+    assert "\u00b7" not in js
+    assert "\u00b7" not in css
 
 
 def test_scan_candidates_detects_existing_ocr_files_and_queued_items(tmp_path: Path):
@@ -380,8 +387,10 @@ def test_midnight_quota_reset_and_auto_resume(tmp_path: Path):
     qm.add_tokens_bulk("tok_quota_11111111\ntok_bad_22222222")
     # Mark token #1 exhausted yesterday, token #2 invalid
     toks = qm.token_pool.tokens
-    toks[0].status = "exhausted"
+    toks[0].exhausted_dates = {"PP-StructureV3": "2026-12-14"}
     toks[0].exhausted_date = "2026-12-14"
+    toks[0].status = "exhausted"
+    toks[1].auth_status = "invalid"
     toks[1].status = "invalid"
     qm.token_pool.set_tokens(toks)
 
@@ -461,7 +470,7 @@ def test_output_format_pdf_only_and_md_only(tmp_path: Path):
     asyncio.run(run_qm(qm1))
     assert (dir_pdf / "only_pdf_OCR.pdf").exists()
     assert not (dir_pdf / "only_pdf_OCR.md").exists()
-    assert "已输出双层 PDF" in qm1.tasks[0].tags
+    assert qm1.tasks[0].tags == []
 
     # Case 2: Markdown only
     dir_md = tmp_path / "case_md"
@@ -484,7 +493,7 @@ def test_output_format_pdf_only_and_md_only(tmp_path: Path):
     asyncio.run(run_qm(qm2))
     assert not (dir_md / "only_md_OCR.pdf").exists()
     assert (dir_md / "only_md_OCR.md").exists()
-    assert "已输出 Markdown" in qm2.tasks[0].tags
+    assert qm2.tasks[0].tags == []
     assert qm2.tasks[0].output_pdf == ""
     assert qm2.tasks[0].output_md == str(dir_md / "only_md_OCR.md")
 
@@ -521,3 +530,172 @@ def test_change_cache_dir_api_and_persistence(tmp_path: Path):
     # 4. Reloading QueueManager without explicit cache_root restores persisted custom cache_dir
     qm_reloaded = QueueManager(config_store=ConfigStore(cfg_path), logs_dir=tmp_path / "logs")
     assert qm_reloaded.cache_root == new_cache.resolve()
+
+
+def _make_text_pdf(path: Path) -> None:
+    doc = pymupdf.open()
+    for i in range(3):
+        p = doc.new_page(width=595, height=842)
+        p.insert_text((60, 100), f"Page {i + 1}: This is an already searchable PDF document with plenty of embedded text.")
+    doc.save(str(path))
+    doc.close()
+
+
+def test_scan_candidates_detects_plain_md_and_embedded_text_layer(tmp_path: Path):
+    folder = tmp_path / "books"
+    folder.mkdir()
+    p_both = folder / "both.pdf"
+    p_md_plain = folder / "plain_md.pdf"
+    p_text = folder / "searchable.pdf"
+    p_clean = folder / "raw_scan.pdf"
+    _make_scan_pdf(p_both)
+    _make_scan_pdf(p_md_plain)
+    _make_text_pdf(p_text)
+    _make_scan_pdf(p_clean)
+
+    (folder / "both_OCR.pdf").write_bytes(b"%PDF-1.4\n")
+    (folder / "both_OCR.md").write_text("# both\n", encoding="utf-8")
+    (folder / "plain_md.md").write_text("# plain md\n", encoding="utf-8")
+
+    qm = QueueManager(
+        config_store=ConfigStore(tmp_path / "config.json"),
+        cache_root=tmp_path / "cache",
+        logs_dir=tmp_path / "logs",
+    )
+    client = TestClient(create_app(qm))
+    res = client.post("/api/scan-paths", json={"paths": [str(folder)]}).json()
+    assert res["ok"] is True
+    assert res["ignored_ocr"] == 1
+    assert res["existing_ocr_pdf_count"] == 1
+    assert res["existing_md_count"] == 2
+    assert res["existing_text_layer_count"] == 1
+
+    by_name = {c["display_name"]: c for c in res["candidates"]}
+    assert by_name["both.pdf"]["has_ocr_pdf"] is True
+    assert by_name["both.pdf"]["has_ocr_md"] is True
+    assert by_name["plain_md.pdf"]["has_ocr_md"] is True
+    assert by_name["plain_md.pdf"]["has_ocr_pdf"] is False
+    assert by_name["searchable.pdf"]["has_text_layer"] is True
+    assert by_name["raw_scan.pdf"]["has_text_layer"] is False
+
+
+def test_appearance_accent_window_prefs_and_update_checker(tmp_path: Path):
+    import httpx
+    from paddle_pdf_ocr.core.updater import check_github_release, is_newer_version
+
+    assert is_newer_version("v0.2.1", "0.2.0") is True
+    assert is_newer_version("v0.2", "0.2.0") is False
+    assert is_newer_version("v0.1.9", "0.2.0") is False
+
+    shown_calls = 0
+    appearance_events: list[dict] = []
+
+    def on_show() -> None:
+        nonlocal shown_calls
+        shown_calls += 1
+
+    def on_app_change(d: dict) -> None:
+        appearance_events.append(d)
+
+    async def fake_check():
+        transport = httpx.MockTransport(
+            lambda _req: httpx.Response(
+                200,
+                json={
+                    "tag_name": "v0.3.0",
+                    "html_url": "https://github.com/OMICRON1156/unSCAN/releases/tag/v0.3.0",
+                },
+            )
+        )
+        return await check_github_release(current_version="0.2.0", transport=transport)
+
+    cfg_path = tmp_path / "config.json"
+    qm = QueueManager(
+        config_store=ConfigStore(cfg_path),
+        cache_root=tmp_path / "cache",
+        logs_dir=tmp_path / "logs",
+        update_checker=fake_check,
+    )
+    client = TestClient(
+        create_app(qm, appearance_change_cb=on_app_change, show_window_cb=on_show)
+    )
+
+    # Accent color & appearance sliders
+    r_accent = client.post("/api/theme", json={"accent_color": "purple"}).json()
+    assert r_accent["accent_color"] == "purple"
+
+    r_app = client.post(
+        "/api/appearance",
+        json={"acrylic_enabled": False, "acrylic_tint_opacity_light": 0.85, "bloom_opacity": 0.4},
+    ).json()
+    assert r_app["appearance"]["acrylic_enabled"] is False
+    assert r_app["appearance"]["acrylic_tint_opacity_light"] == 0.85
+    assert r_app["appearance"]["bloom_opacity"] == 0.4
+    assert len(appearance_events) == 1
+
+    # Reset appearance defaults
+    r_reset = client.post("/api/appearance", json={"reset": True}).json()
+    assert r_reset["appearance"]["acrylic_enabled"] is True
+    assert r_reset["appearance"]["bloom_opacity"] == 1.0
+    assert r_reset["snapshot"]["accent_color"] == "blue"
+
+    # Window preferences & single-instance show wake
+    r_win = client.post("/api/window/prefs", json={"close_action": "tray", "tray_notifications": False}).json()
+    assert r_win["window"]["close_action"] == "tray"
+    assert r_win["window"]["tray_notifications"] is False
+    assert client.post("/api/window/show").json()["ok"] is True
+    assert shown_calls == 1
+
+    # Update check & prefs
+    r_upd = client.post("/api/updates/check").json()
+    assert r_upd["ok"] is True
+    assert r_upd["update_info"]["has_update"] is True
+    assert r_upd["update_info"]["latest_version"] == "v0.3.0"
+
+    r_pref = client.post("/api/updates/prefs", json={"auto_check_updates": False}).json()
+    assert r_pref["auto_check_updates"] is False
+
+    # External URL whitelist rejects arbitrary URLs
+    assert client.post("/api/open-external", json={"url": "https://evil.example.com"}).status_code == 400
+
+
+def test_session_restore_auto_start_branch(tmp_path: Path):
+    pdf_path = tmp_path / "resume_auto.pdf"
+    _make_scan_pdf(pdf_path)
+
+    async def fake_ocr(token: str, chunk_path: str, indices: list[int], engine: str):
+        return [
+            {
+                "page_index": idx,
+                "engine": engine,
+                "width": 595,
+                "height": 842,
+                "prunedResult": {
+                    "parsing_res_list": [{"block_id": 0, "block_label": "text", "block_order": 0, "block_content": "自动恢复测试"}],
+                    "overall_ocr_res": {"rec_texts": ["自动恢复测试"], "rec_polys": [[[50, 80], [200, 80], [200, 105], [50, 105]]]},
+                },
+            }
+            for idx in indices
+        ]
+
+    store = ConfigStore(tmp_path / "config.json")
+    logs_dir = tmp_path / "logs"
+
+    qm1 = QueueManager(config_store=store, cache_root=tmp_path / "cache", logs_dir=logs_dir)
+    qm1.add_tokens_bulk("tok_auto_11111111")
+    qm1.add_paths([str(pdf_path)])
+    qm1._save_session_snapshot()
+
+    qm2 = QueueManager(config_store=store, cache_root=tmp_path / "cache", logs_dir=logs_dir, api_caller=fake_ocr)
+    assert len(qm2.recoverable_tasks) == 1
+
+    async def run_restore_and_start():
+        restored, started, _ = await qm2.restore_previous_session_async(auto_start=True)
+        assert restored == 1
+        assert started is True
+        if qm2._worker_task:
+            await qm2._worker_task
+
+    asyncio.run(run_restore_and_start())
+    assert qm2.tasks[0].status == "done"
+    assert (tmp_path / "resume_auto_OCR.pdf").exists()

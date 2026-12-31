@@ -74,6 +74,11 @@ def default_startup_log_path() -> Path:
     return default_logs_dir() / "startup.log"
 
 
+def default_instance_lock_path() -> Path:
+    """Path storing active local server port & PID for single-instance tray wake."""
+    return default_user_data_dir() / "instance.json"
+
+
 class ConfigStore:
     """Thread-safe atomic JSON store for app settings and token list."""
 
@@ -90,12 +95,12 @@ class ConfigStore:
             cfg = AppConfig.from_dict(raw)
             # Ensure every token has a stable id, reset transient 'active' back to 'ready',
             # and materialize default 'appearance' keys in config.json for easy backend tuning
-            changed = "appearance" not in raw
+            changed = "appearance" not in raw or "window" not in raw or "accent_color" not in raw
             for item in cfg.tokens:
                 if not item.id:
                     item.id = uuid.uuid4().hex[:10]
                     changed = True
-                if item.status == "active":
+                if item.status in ("active", "cooldown"):
                     item.status = "ready"
                     changed = True
             if changed:

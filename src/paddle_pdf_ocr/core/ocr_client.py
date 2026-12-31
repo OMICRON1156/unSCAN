@@ -17,9 +17,16 @@ import pymupdf
 
 from ..config import default_cache_dir
 from ..models import EngineType
-from .token_pool import AllTokensExhaustedError, TokenPool
+from .paddle_api import PollTimeoutError, RequestTimeoutError
+from .token_pool import (
+    AllTokensExhaustedError,
+    DEFAULT_COOLDOWN_SEC,
+    TokenPool,
+    TokensCoolingDownError,
+)
 
 MAX_TRANSIENT_ATTEMPTS = 3
+DEFAULT_CHUNK_TIMEOUT_SEC = 300.0
 
 
 def book_stem(pdf_path: str | Path) -> str:
@@ -149,9 +156,19 @@ async def _default_sdk_call(
             "visualize": False,
         }
 
-    async with PaddleCloudClient(token=token, request_timeout=180.0, poll_timeout=900.0) as client:
-        job_id = await client.submit_file(engine, chunk_path, payload)
-        jsonl_data = await client.poll_until_done(job_id)
+    async def _run_job() -> list[dict[str, Any]]:
+        async with PaddleCloudClient(
+            token=token,
+            request_timeout=120.0,
+            poll_timeout=DEFAULT_CHUNK_TIMEOUT_SEC,
+        ) as client:
+            job_id = await client.submit_file(engine, chunk_path, payload)
+            return await client.poll_until_done(job_id)
+
+    try:
+        jsonl_data = await asyncio.wait_for(_run_job(), timeout=DEFAULT_CHUNK_TIMEOUT_SEC)
+    except asyncio.TimeoutError as exc:
+        raise PollTimeoutError("chunk", DEFAULT_CHUNK_TIMEOUT_SEC) from exc
 
     raw_pages, data_info = extract_pages_from_jsonl(jsonl_data, engine)
     return _normalize_api_pages(raw_pages, data_info, page_indices, engine)
@@ -223,11 +240,22 @@ class PaddleOcrRunner:
         cache_root: Path | None = None,
         api_caller: ApiCaller | None = None,
         retry_delay_sec: float = 3.0,
+        cooldown_sec: float = DEFAULT_COOLDOWN_SEC,
+        on_pool_change: Callable[[], None] | None = None,
     ) -> None:
         self.token_pool = token_pool
         self.cache_root = Path(cache_root) if cache_root else default_cache_dir()
         self.api_caller = api_caller or _default_sdk_call
         self.retry_delay_sec = retry_delay_sec
+        self.cooldown_sec = cooldown_sec
+        self.on_pool_change = on_pool_change
+
+    def _notify_pool_change(self) -> None:
+        if self.on_pool_change is not None:
+            try:
+                self.on_pool_change()
+            except Exception:
+                pass
 
     def cache_dir_for(self, pdf_path: str | Path, engine: EngineType) -> Path:
         return self.cache_root / file_fingerprint(pdf_path, engine)
@@ -382,6 +410,7 @@ class PaddleOcrRunner:
                     total_chunks=total_chunks,
                     engine=engine,
                     log_cb=log_cb,
+                    pause_check=pause_check,
                 )
 
             # 3. Persist chunk result atomically
@@ -418,6 +447,16 @@ class PaddleOcrRunner:
             return None
         return None
 
+    async def _sleep_with_pause(self, seconds: float, pause_check: PauseCheck | None) -> None:
+        end = time.monotonic() + max(0.0, seconds)
+        while True:
+            if pause_check is not None and await pause_check():
+                raise asyncio.CancelledError("Task paused or cancelled by user")
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                break
+            await asyncio.sleep(min(1.0, remaining))
+
     async def _call_chunk_with_relay(
         self,
         pdf_name: str,
@@ -427,44 +466,112 @@ class PaddleOcrRunner:
         total_chunks: int,
         engine: EngineType,
         log_cb: LogCallback | None,
+        pause_check: PauseCheck | None = None,
     ) -> tuple[list[dict[str, Any]], int]:
         transient_attempts = 0
+        timeout_switches = 0
+        max_timeout_switches = max(6, len(self.token_pool.tokens) * 2)
 
         while True:
-            token_idx, token_item = self.token_pool.acquire()
+            if pause_check is not None and await pause_check():
+                raise asyncio.CancelledError("Task paused or cancelled by user")
+
+            try:
+                token_idx, token_item = self.token_pool.acquire(engine=engine)
+            except TokensCoolingDownError as cool_exc:
+                wait_sec = cool_exc.wait_seconds
+                self._notify_pool_change()
+                if log_cb:
+                    log_cb(
+                        "WARN",
+                        f"[{pdf_name}] 所有可用 API Key 均在短暂冷却中，将在 {int(round(wait_sec))} 秒后自动重试",
+                    )
+                await self._sleep_with_pause(wait_sec, pause_check)
+                continue
+
+            self._notify_pool_change()
             t0 = time.monotonic()
             if log_cb:
                 log_cb(
                     "INFO",
-                    f"[{pdf_name}] [Token#{token_idx}] 第 {chunk_idx}/{total_chunks} 包（第 {indices[0]+1}-{indices[-1]+1} 页）正在调用 {engine}...",
+                    f"[{pdf_name}] [Key#{token_idx}] 第 {chunk_idx}/{total_chunks} 包（第 {indices[0]+1}-{indices[-1]+1} 页）正在调用 {engine}...",
                 )
             try:
                 pages_res = await self.api_caller(token_item.token, tmp_pdf, indices, engine)
                 cost = round(time.monotonic() - t0, 1)
+                self.token_pool.record_usage(token_item.id, engine, len(indices))
+                self._notify_pool_change()
                 if log_cb:
                     log_cb(
                         "OK",
-                        f"[{pdf_name}] [Token#{token_idx}] 第 {chunk_idx}/{total_chunks} 包识别完成（{len(pages_res)} 页，耗时 {cost}s）",
+                        f"[{pdf_name}] [Key#{token_idx}] 第 {chunk_idx}/{total_chunks} 包识别完成（{len(pages_res)} 页，耗时 {cost}s）",
                     )
                 return pages_res, token_idx
-            except Exception as exc:
+
+            except (PollTimeoutError, RequestTimeoutError, asyncio.TimeoutError) as exc:
                 safe_err = self.token_pool.sanitize(exc)
-                kind, has_next = self.token_pool.report_failure(token_item.id, exc)
-                if kind in ("quota", "auth"):
-                    reason = "今日额度已尽" if kind == "quota" else "鉴权无效"
+                has_other, _ = self.token_pool.report_timeout(
+                    token_item.id,
+                    engine=engine,
+                    error=exc,
+                    cooldown_sec=self.cooldown_sec,
+                )
+                self._notify_pool_change()
+                if has_other and timeout_switches < max_timeout_switches:
+                    timeout_switches += 1
                     if log_cb:
                         log_cb(
                             "WARN",
-                            f"[{pdf_name}] [Token#{token_idx}] {reason}（{safe_err}），{'自动切换至下一个令牌' if has_next else '已无可用令牌'}",
+                            f"[{pdf_name}] [Key#{token_idx}] 超过 300 秒无响应（{safe_err}），短暂冷却并立即切换下一个 API Key",
                         )
-                    if not has_next:
-                        raise AllTokensExhaustedError(
-                            "所有已配置的 AI Studio 令牌今日额度均已用尽或无效，任务队列已安全暂停。"
-                        ) from exc
-                    # Immediately relay to the next token without consuming transient retries
                     continue
 
-                # Transient network / timeout / 5xx error: retry up to 3 attempts
+                # Single key or excessive consecutive timeouts across keys -> bounded transient retries
+                self.token_pool.clear_cooldown(token_item.id)
+                transient_attempts += 1
+                if log_cb:
+                    log_cb(
+                        "WARN",
+                        f"[{pdf_name}] 第 {chunk_idx}/{total_chunks} 包超时重试 {transient_attempts}/{MAX_TRANSIENT_ATTEMPTS}：{safe_err}",
+                    )
+                if transient_attempts >= MAX_TRANSIENT_ATTEMPTS:
+                    raise RuntimeError(
+                        f"第 {chunk_idx}/{total_chunks} 包连续超时 {MAX_TRANSIENT_ATTEMPTS} 次仍无响应：{safe_err}"
+                    ) from exc
+                await self._sleep_with_pause(self.retry_delay_sec * transient_attempts, pause_check)
+
+            except Exception as exc:
+                safe_err = self.token_pool.sanitize(exc)
+                kind, has_recoverable = self.token_pool.report_failure(
+                    token_item.id,
+                    exc,
+                    engine=engine,
+                    cooldown_sec=self.cooldown_sec,
+                )
+                self._notify_pool_change()
+
+                if kind == "rate_limit":
+                    if log_cb:
+                        log_cb(
+                            "WARN",
+                            f"[{pdf_name}] [Key#{token_idx}] 触发瞬时频控（{safe_err}），冷却 {int(self.cooldown_sec)} 秒并切换下一个 API Key",
+                        )
+                    continue
+
+                if kind in ("quota_daily", "auth"):
+                    reason = "今日额度已尽" if kind == "quota_daily" else "鉴权无效"
+                    if log_cb:
+                        log_cb(
+                            "WARN",
+                            f"[{pdf_name}] [Key#{token_idx}] {reason}（{safe_err}），{'自动切换至下一个 API Key' if has_recoverable else '已无可用 API Key'}",
+                        )
+                    if not has_recoverable:
+                        raise AllTokensExhaustedError(
+                            f"所有 API Key 在 {engine} 引擎的今日额度均已用尽或无效，任务队列已安全暂停。"
+                        ) from exc
+                    continue
+
+                # Transient network / 5xx error: retry up to 3 attempts
                 transient_attempts += 1
                 if log_cb:
                     log_cb(
@@ -475,4 +582,4 @@ class PaddleOcrRunner:
                     raise RuntimeError(
                         f"第 {chunk_idx}/{total_chunks} 包连续重试 {MAX_TRANSIENT_ATTEMPTS} 次仍失败：{safe_err}"
                     ) from exc
-                await asyncio.sleep(self.retry_delay_sec * transient_attempts)
+                await self._sleep_with_pause(self.retry_delay_sec * transient_attempts, pause_check)

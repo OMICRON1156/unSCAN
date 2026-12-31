@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>unSCAN</title>
-  <link rel="icon" type="image/png" href="/app-icon.png?v=7" />
-  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=7" />
-  <link rel="stylesheet" href="/static/styles.css?v=7" />
+  <link rel="icon" type="image/png" href="/app-icon.png?v=8" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=8" />
+  <link rel="stylesheet" href="/static/styles.css?v=8" />
 </head>
-<body class="win11-fluent w-mica" data-theme="light">
+<body class="win11-fluent w-mica" data-theme="light" data-accent="blue">
   <div id="app-window-frame" class="app-window-frame">
-    <!-- Scheme 2: Pure 32px Windows 11 Fluent System Bar (Desktop Mode) -->
+    <!-- Pure 32px Windows 11 Fluent System Titlebar (Desktop Mode) -->
     <div id="win-titlebar" class="win-titlebar hidden">
       <div id="win-titlebar-drag" class="win-titlebar-drag">
-        <img src="/app-icon.png?v=7" alt="" class="win-titlebar-icon" />
+        <img src="/app-icon.png?v=8" alt="" class="win-titlebar-icon" />
         <span class="win-titlebar-text">unSCAN</span>
       </div>
       <div class="win-caption-group" role="group" aria-label="窗口控制">
@@ -50,7 +50,24 @@
     <div class="resize-edge resize-se" data-edge="bottom-right"></div>
   </div>
 
-  <!-- WinUI 3 ContentDialog: Folder / Multi-File Checkbox Picker with _OCR Conflict Check -->
+  <!-- Fixed-Size 5-Tab Settings Center (Appearance / General / API Key / Cache / About) -->
+  <div id="settings-dialog-overlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title">
+    <div id="settings-dialog" class="content-dialog content-dialog-settings">
+      <div class="dialog-body">
+        <div class="dialog-header">
+          <div>
+            <h2 id="settings-dialog-title" class="dialog-title">设置</h2>
+          </div>
+          <button type="button" id="btn-close-settings-x" class="w-btn-subtle icon-only" aria-label="关闭"></button>
+        </div>
+        <div id="settings-tabs-bar" class="settings-tabs" role="tablist" aria-label="设置分类"></div>
+        <div id="settings-panel-body" class="settings-panel"></div>
+      </div>
+      <div id="settings-dialog-footer" class="dialog-footer hidden"></div>
+    </div>
+  </div>
+
+  <!-- WinUI 3 ContentDialog: Folder / Multi-File Tree Picker with Multi-Condition Filter -->
   <div id="picker-dialog-overlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="picker-dialog-title">
     <div id="picker-dialog" class="content-dialog content-dialog-wide">
       <div class="dialog-body">
@@ -62,7 +79,7 @@
           <button type="button" id="btn-close-picker-x" class="w-btn-subtle icon-only" aria-label="关闭"></button>
         </div>
 
-        <div id="picker-conflict-bar" class="hidden"></div>
+        <div id="picker-filter-bar" class="picker-filter-bar hidden"></div>
 
         <div class="picker-toolbar">
           <div class="w-textbox-wrap">
@@ -72,7 +89,6 @@
             <button type="button" id="btn-picker-toggle-expand" class="w-btn-std btn-sm hidden">全部收起</button>
             <button type="button" id="btn-picker-all" class="w-btn-std btn-sm">全选</button>
             <button type="button" id="btn-picker-invert" class="w-btn-std btn-sm">反选</button>
-            <button type="button" id="btn-picker-uncheck-ocr" class="w-btn-std btn-sm hidden">一键取消已有 OCR</button>
           </div>
         </div>
 
@@ -89,56 +105,16 @@
     </div>
   </div>
 
-  <!-- WinUI 3 ContentDialog: Multi-Token Relay Manager -->
-  <div id="token-dialog-overlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="token-dialog-title">
-    <div id="token-dialog" class="content-dialog">
+  <!-- Nested WinUI 3 ContentDialog: Confirm Clear OCR Cache -->
+  <div id="cache-clear-overlay" class="dialog-overlay is-nested hidden" role="dialog" aria-modal="true" aria-labelledby="cache-clear-title">
+    <div id="cache-clear-dialog" class="content-dialog" style="max-width: 440px;">
       <div class="dialog-body">
         <div class="dialog-header">
           <div>
-            <h2 id="token-dialog-title" class="dialog-title">API Key 管理</h2>
-            <p class="dialog-sub">按列表从上到下顺序接力使用；每日凌晨 00:00 自动重置「今日额度已尽」状态并在挂机暂停时自动续跑。API Key 仅保存于本机且绝不写入日志。</p>
-          </div>
-          <button type="button" id="btn-close-token-x" class="w-btn-subtle icon-only" aria-label="关闭"></button>
-        </div>
-
-        <div id="token-dialog-list" class="token-list"></div>
-
-        <div class="token-add-block">
-          <label for="token-bulk-input" class="field-label">新增令牌（支持一次粘贴多个，每行一个）</label>
-          <div class="w-textbox-wrap textarea-wrap">
-            <textarea id="token-bulk-input" rows="3" placeholder="粘贴百度 AI Studio 访问令牌（可从 aistudio.baidu.com/account/accessToken 复制）..." class="w-textbox mono-textarea"></textarea>
-          </div>
-        </div>
-      </div>
-
-      <div class="dialog-footer">
-        <button type="button" id="btn-test-all-tokens" class="w-btn-std">测试全部</button>
-        <div class="dialog-footer-actions">
-          <button type="button" id="btn-save-tokens" class="w-btn-accent min-w-96">添加并保存</button>
-          <button type="button" id="btn-close-token-cancel" class="w-btn-std min-w-84">关闭</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- WinUI 3 ContentDialog: Confirm Clear OCR Cache -->
-  <div id="cache-clear-overlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cache-clear-title">
-    <div id="cache-clear-dialog" class="content-dialog" style="max-width: 460px;">
-      <div class="dialog-body">
-        <div class="dialog-header">
-          <div>
-            <h2 id="cache-clear-title" class="dialog-title">确定要清空所有 OCR 缓存吗？</h2>
+            <h2 id="cache-clear-title" class="dialog-title">清空 OCR 缓存？</h2>
             <p id="cache-clear-desc" class="dialog-sub"></p>
           </div>
           <button type="button" id="btn-close-cache-x" class="w-btn-subtle icon-only" aria-label="关闭"></button>
-        </div>
-        <div class="infobar-info">
-          <div class="infobar-left">
-            <div>
-              <div class="infobar-title">不会影响已完成的成果与个人配置</div>
-              <div class="infobar-desc">已经输出到原目录的 _OCR.pdf 与 _OCR.md 文件、已保存的访问令牌以及历史运行日志都会完整保留。仅删除中间临时分包与未完成任务的断点缓存。</div>
-            </div>
-          </div>
         </div>
       </div>
       <div class="dialog-footer">
@@ -151,30 +127,21 @@
     </div>
   </div>
 
-  <!-- WinUI 3 ContentDialog: Confirm Change OCR Cache Directory -->
-  <div id="cache-dir-overlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cache-dir-title">
-    <div id="cache-dir-dialog" class="content-dialog" style="max-width: 490px;">
+  <!-- Nested WinUI 3 ContentDialog: Confirm Change OCR Cache Directory -->
+  <div id="cache-dir-overlay" class="dialog-overlay is-nested hidden" role="dialog" aria-modal="true" aria-labelledby="cache-dir-title">
+    <div id="cache-dir-dialog" class="content-dialog" style="max-width: 470px;">
       <div class="dialog-body">
         <div class="dialog-header">
           <div>
-            <h2 id="cache-dir-title" class="dialog-title">确定要修改 OCR 缓存目录吗？</h2>
-            <p id="cache-dir-desc" class="dialog-sub">修改后，新产生的 50 页断点分包与临时中间文件将保存到新的目录。</p>
+            <h2 id="cache-dir-title" class="dialog-title">修改缓存目录？</h2>
+            <p class="dialog-sub">旧目录中未完工的断点分包不会自动迁移，请避免选择网盘同步目录。</p>
           </div>
           <button type="button" id="btn-close-cache-dir-x" class="w-btn-subtle icon-only" aria-label="关闭"></button>
-        </div>
-        <div class="infobar-warn">
-          <div class="infobar-left">
-            <div>
-              <div class="infobar-title">修改缓存目录前请注意以下风险</div>
-              <div class="infobar-desc">旧目录中未完工的断点分包不会自动迁移，切换后尚未完成的文件无法续传旧进度（旧缓存需手动清理）；请避免选择 OneDrive 等网盘同步文件夹，以免临时文件引发频繁同步卡顿，并确保目标磁盘空间充足。</div>
-            </div>
-          </div>
         </div>
         <div id="cache-dir-current-path" class="cache-path-text" style="margin-top:0;"></div>
       </div>
       <div class="dialog-footer">
-        <span class="section-meta">将弹出文件夹选择框</span>
-        <div class="dialog-footer-actions">
+        <div class="dialog-footer-actions" style="margin-left:auto;">
           <button type="button" id="btn-confirm-change-cache-dir" class="w-btn-accent min-w-96">选择新目录</button>
           <button type="button" id="btn-cancel-change-cache-dir" class="w-btn-std min-w-84">取消</button>
         </div>
@@ -184,22 +151,14 @@
 
   <!-- WinUI 3 ContentDialog: Confirm Clear Task Queue -->
   <div id="queue-clear-overlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="queue-clear-title">
-    <div id="queue-clear-dialog" class="content-dialog" style="max-width: 460px;">
+    <div id="queue-clear-dialog" class="content-dialog" style="max-width: 440px;">
       <div class="dialog-body">
         <div class="dialog-header">
           <div>
-            <h2 id="queue-clear-title" class="dialog-title">确定要清空任务队列吗？</h2>
-            <p id="queue-clear-desc" class="dialog-sub">清空后队列将回到空闲状态，处理选项会自动解锁，可重新选择引擎与处理参数。</p>
+            <h2 id="queue-clear-title" class="dialog-title">清空任务队列？</h2>
+            <p class="dialog-sub">仅清空当前列表并解锁配置选项，不会删除磁盘文件与缓存。</p>
           </div>
           <button type="button" id="btn-close-queue-clear-x" class="w-btn-subtle icon-only" aria-label="关闭"></button>
-        </div>
-        <div class="infobar-info">
-          <div class="infobar-left">
-            <div>
-              <div class="infobar-title">不会删除磁盘上的任何文件</div>
-              <div class="infobar-desc">原 PDF 文件、已输出的 _OCR.pdf / _OCR.md 以及已保存的断点缓存均会完整保留。</div>
-            </div>
-          </div>
         </div>
       </div>
       <div class="dialog-footer">
@@ -212,29 +171,46 @@
     </div>
   </div>
 
+  <!-- WinUI 3 ContentDialog: Windows Close Choice (Minimize to Tray vs Exit) -->
+  <div id="close-choice-overlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="close-choice-title">
+    <div id="close-choice-dialog" class="content-dialog" style="max-width: 440px;">
+      <div class="dialog-body">
+        <div class="dialog-header">
+          <div>
+            <h2 id="close-choice-title" class="dialog-title">关闭窗口</h2>
+            <p class="dialog-sub">可缩到系统托盘继续后台识别，或直接退出程序。</p>
+          </div>
+          <button type="button" id="btn-close-choice-x" class="w-btn-subtle icon-only" aria-label="关闭"></button>
+        </div>
+        <label class="close-remember-row">
+          <input type="checkbox" id="chk-remember-close" />
+          <span>记住我的选择</span>
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" id="btn-close-choice-cancel" class="w-btn-subtle">取消</button>
+        <div class="dialog-footer-actions">
+          <button type="button" id="btn-close-choice-exit" class="w-btn-std min-w-84">直接退出</button>
+          <button type="button" id="btn-close-choice-tray" class="w-btn-accent min-w-96">缩到后台托盘</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- WinUI 3 ContentDialog: Confirm Exit While OCR Is Running -->
-  <div id="exit-confirm-overlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exit-confirm-title">
-    <div id="exit-confirm-dialog" class="content-dialog" style="max-width: 460px;">
+  <div id="exit-confirm-overlay" class="dialog-overlay is-nested hidden" role="dialog" aria-modal="true" aria-labelledby="exit-confirm-title">
+    <div id="exit-confirm-dialog" class="content-dialog" style="max-width: 450px;">
       <div class="dialog-body">
         <div class="dialog-header">
           <div>
             <h2 id="exit-confirm-title" class="dialog-title">正在识别中，确定要退出吗？</h2>
-            <p id="exit-confirm-desc" class="dialog-sub">当前仍有 PDF 正在处理中，直接退出会中断当前正在识别的分包。</p>
+            <p id="exit-confirm-desc" class="dialog-sub">直接退出将中断当前分包，已完成的分包进度已自动保存。</p>
           </div>
           <button type="button" id="btn-close-exit-x" class="w-btn-subtle icon-only" aria-label="关闭"></button>
         </div>
-        <div class="infobar-warn">
-          <div class="infobar-left">
-            <div>
-              <div class="infobar-title">已完成分包进度已自动保存</div>
-              <div class="infobar-desc">所有已识别完的 50 页分包和未完工任务清单都已落盘，下次打开软件可在顶部一键恢复，不会重复消耗额度。</div>
-            </div>
-          </div>
-        </div>
       </div>
       <div class="dialog-footer">
-        <span class="section-meta">安全断点保护</span>
-        <div class="dialog-footer-actions">
+        <div class="dialog-footer-actions" style="margin-left:auto;">
           <button type="button" id="btn-confirm-exit-app" class="w-btn-danger min-w-96">仍要退出</button>
           <button type="button" id="btn-cancel-exit-app" class="w-btn-accent min-w-96">继续识别</button>
         </div>
@@ -247,13 +223,13 @@
     <div class="content-dialog" style="max-width: 420px;">
       <div class="dialog-body">
         <h2 class="dialog-title">本机服务已安全关闭</h2>
-        <p class="dialog-sub">你可以关闭此浏览器标签页。下次使用时，再次双击桌面快捷方式或「启动网页工具.vbs」即可。</p>
+        <p class="dialog-sub">你可以关闭此浏览器标签页。</p>
       </div>
     </div>
   </div>
 
   <div id="toast" class="fluent-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>

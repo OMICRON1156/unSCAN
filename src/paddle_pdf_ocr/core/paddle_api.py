@@ -198,8 +198,8 @@ class PaddleCloudClient:
         token: str,
         *,
         base_url: str | None = None,
-        request_timeout: float = 180.0,
-        poll_timeout: float = 900.0,
+        request_timeout: float = 120.0,
+        poll_timeout: float = 300.0,
         initial_poll_interval: float = DEFAULT_INITIAL_INTERVAL,
         max_poll_interval: float = DEFAULT_MAX_INTERVAL,
         transport: httpx.AsyncBaseTransport | None = None,
@@ -267,21 +267,23 @@ class PaddleCloudClient:
             raise ResponseFormatError("Response data must contain non-empty string 'jobId'.")
         return job_id
 
-    async def get_job_status(self, job_id: str) -> dict[str, Any]:
+    async def get_job_status(self, job_id: str, timeout: float | None = None) -> dict[str, Any]:
         client = self._ensure_client()
+        req_timeout = httpx.Timeout(timeout) if timeout is not None else None
         try:
-            resp = await client.get(f"{self._jobs_url}/{job_id}")
+            resp = await client.get(f"{self._jobs_url}/{job_id}", timeout=req_timeout)
         except httpx.TimeoutException as exc:
             raise RequestTimeoutError(f"Request timed out: {exc}") from exc
         except httpx.HTTPError as exc:
             raise NetworkError(f"Connection failed: {exc}") from exc
         return _unwrap_response(resp)
 
-    async def fetch_jsonl(self, url: str) -> list[dict[str, Any]]:
+    async def fetch_jsonl(self, url: str, timeout: float | None = None) -> list[dict[str, Any]]:
         """Fetch pre-signed result JSONL URL without attaching the Bearer token header."""
+        eff_timeout = self._request_timeout if timeout is None else max(5.0, min(self._request_timeout, timeout))
         try:
             async with httpx.AsyncClient(
-                timeout=httpx.Timeout(self._request_timeout),
+                timeout=httpx.Timeout(eff_timeout),
                 transport=self._transport,
                 follow_redirects=True,
             ) as bare:
@@ -303,10 +305,12 @@ class PaddleCloudClient:
 
         while True:
             now = loop.time()
-            if now >= deadline:
+            remaining = deadline - now
+            if remaining <= 0:
                 raise PollTimeoutError(job_id, now - start)
 
-            data = await self.get_job_status(job_id)
+            req_budget = max(5.0, min(self._request_timeout, remaining))
+            data = await self.get_job_status(job_id, timeout=req_budget)
             state = data.get("state")
             if state not in {"pending", "running", "done", "failed"}:
                 raise ResponseFormatError(f"Unknown or missing job state: {state}")
@@ -316,7 +320,8 @@ class PaddleCloudClient:
                 json_url = result_url.get("jsonUrl") if isinstance(result_url, dict) else None
                 if not isinstance(json_url, str) or not json_url:
                     raise ResponseFormatError("Done job response must contain resultUrl.jsonUrl.")
-                return await self.fetch_jsonl(json_url)
+                fetch_budget = max(5.0, deadline - loop.time())
+                return await self.fetch_jsonl(json_url, timeout=fetch_budget)
 
             if state == "failed":
                 raise JobFailedError(job_id, str(data.get("errorMsg") or "Unknown error"))
