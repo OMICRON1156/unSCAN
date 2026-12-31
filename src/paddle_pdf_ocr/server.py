@@ -296,7 +296,7 @@ def create_app(
                 app.state.show_window_cb()
             except Exception:
                 pass
-        return {"ok": True}
+        return {"ok": True, "app": "unSCAN"}
 
     @app.post("/api/updates/check")
     async def check_updates() -> dict[str, Any]:

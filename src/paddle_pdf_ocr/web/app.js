@@ -70,7 +70,7 @@ const OPTION_TIPS = {
 let appState = {
   is_desktop: false,
   platform: 'windows',
-  version: 'v0.2.0',
+  version: 'v0.2.1',
   github_url: 'https://github.com/OMICRON1156/unSCAN',
   theme: 'light',
   accent_color: 'blue',
@@ -78,12 +78,12 @@ let appState = {
   update_info: {
     checked: false,
     ok: true,
-    current_version: 'v0.2.0',
-    latest_version: 'v0.2.0',
+    current_version: 'v0.2.1',
+    latest_version: 'v0.2.1',
     has_update: false,
     release_url: 'https://github.com/OMICRON1156/unSCAN/releases',
     repo_url: 'https://github.com/OMICRON1156/unSCAN',
-    status_text: '当前版本 v0.2.0',
+    status_text: '当前版本 v0.2.1',
     error: ''
   },
   options: {
@@ -1559,7 +1559,7 @@ function renderSettingsAboutTab() {
   const upd = appState.update_info || {};
   const repoUrl = appState.github_url || upd.repo_url || 'https://github.com/OMICRON1156/unSCAN';
   const releaseUrl = upd.release_url || `${repoUrl}/releases`;
-  const statusText = ui.checkingUpdates ? '正在检查更新...' : (upd.status_text || `当前版本 ${appState.version || 'v0.2.0'}`);
+  const statusText = ui.checkingUpdates ? '正在检查更新...' : (upd.status_text || `当前版本 ${appState.version || 'v0.2.1'}`);
 
   return {
     bodyHtml: `

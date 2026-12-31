@@ -1,6 +1,6 @@
 [project]
 name = "unscan"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local Fluent 2 desktop app for high-precision dual-layer OCR PDF and clean Markdown powered by PaddleOCR API"
 readme = "README.md"
 license = { text = "WTFPL" }

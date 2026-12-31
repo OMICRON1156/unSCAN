@@ -1,11 +1,11 @@
 ﻿; Inno Setup 6 script for unSCAN (Non-admin per-user Chinese installer)
 
 #ifndef AppVersion
-  #define AppVersion "v0.2"
+  #define AppVersion "v0.2.1"
 #endif
 
 #ifndef AppNumericVersion
-  #define AppNumericVersion "0.2.0.0"
+  #define AppNumericVersion "0.2.1.0"
 #endif
 
 [Setup]

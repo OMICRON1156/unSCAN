@@ -39,9 +39,9 @@
 
 | 你的电脑 | 下载哪个 | 说明 |
 | :--- | :--- | :--- |
-| **Windows 10 / 11** | [unSCAN-v0.2-Windows-x64-Setup.exe](https://github.com/OMICRON1156/unSCAN/releases/latest) | 中文安装向导，免管理员权限，自带桌面快捷方式与一键卸载（Win11 ARM 电脑也能直接跑） |
-| **macOS（M系列芯片）** | [unSCAN-v0.2-macOS-AppleSilicon.dmg](https://github.com/OMICRON1156/unSCAN/releases/latest) | 打开后把图标拖进「应用程序」即可 |
-| **macOS（英特尔芯片）** | [unSCAN-v0.2-macOS-Intel.dmg](https://github.com/OMICRON1156/unSCAN/releases/latest) | 打开后把图标拖进「应用程序」即可 |
+| **Windows 10 / 11** | [unSCAN-v0.2.1-Windows-x64-Setup.exe](https://github.com/OMICRON1156/unSCAN/releases/latest) | 中文安装向导，免管理员权限，自带桌面快捷方式与一键卸载（Win11 ARM 电脑也能直接跑） |
+| **macOS（M系列芯片）** | [unSCAN-v0.2.1-macOS-AppleSilicon.dmg](https://github.com/OMICRON1156/unSCAN/releases/latest) | 打开后把图标拖进「应用程序」即可 |
+| **macOS（英特尔芯片）** | [unSCAN-v0.2.1-macOS-Intel.dmg](https://github.com/OMICRON1156/unSCAN/releases/latest) | 打开后把图标拖进「应用程序」即可 |
 
 > [!TIP]
 > **首次打开被系统拦截了？别慌，正常现象！**

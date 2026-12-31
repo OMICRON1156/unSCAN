@@ -154,37 +154,40 @@ def _remove_instance_lock() -> None:
 
 
 def _wake_existing_instance() -> bool:
-    """Try waking an already running unSCAN instance (even if hidden in Windows tray)."""
-    lock_path = default_instance_lock_path()
-    if lock_path.is_file():
-        try:
-            data = json.loads(lock_path.read_text(encoding="utf-8"))
-            port = int(data.get("port") or 0)
-            if port > 0:
-                opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-                req = urllib.request.Request(
-                    f"http://127.0.0.1:{port}/api/window/show",
-                    data=b"{}",
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                with opener.open(req, timeout=0.8) as resp:
-                    if resp.status == 200:
-                        return True
-        except Exception:
-            pass
+    """Try waking an already running unSCAN instance (even if hidden in Windows tray).
 
-    if os.name == "nt":
-        try:
-            user32 = ctypes.windll.user32
-            hwnd = user32.FindWindowW(None, WINDOW_TITLE)
-            if hwnd:
-                SW_RESTORE = 9
-                user32.ShowWindow(hwnd, SW_RESTORE)
-                user32.SetForegroundWindow(hwnd)
-                return True
-        except Exception:
-            pass
+    Uses the verified local instance.json + /api/window/show handshake only.
+    Never falls back to blind FindWindowW(None, "unSCAN"), because Windows File Explorer
+    tabs or browser windows opened to an "unSCAN" folder share the exact same window title.
+    """
+    lock_path = default_instance_lock_path()
+    if not lock_path.is_file():
+        return False
+
+    try:
+        data = json.loads(lock_path.read_text(encoding="utf-8"))
+        port = int(data.get("port") or 0)
+        if port > 0:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/window/show",
+                data=b"{}",
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with opener.open(req, timeout=0.8) as resp:
+                if resp.status == 200:
+                    payload = json.loads(resp.read().decode("utf-8", errors="ignore") or "{}")
+                    if isinstance(payload, dict) and payload.get("ok") is True and payload.get("app") == "unSCAN":
+                        return True
+    except Exception:
+        pass
+
+    # Stale lock file from an earlier crashed process; clean up so launch proceeds.
+    try:
+        lock_path.unlink(missing_ok=True)
+    except OSError:
+        pass
     return False
 
 

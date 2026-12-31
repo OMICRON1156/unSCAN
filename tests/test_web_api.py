@@ -643,7 +643,9 @@ def test_appearance_accent_window_prefs_and_update_checker(tmp_path: Path):
     r_win = client.post("/api/window/prefs", json={"close_action": "tray", "tray_notifications": False}).json()
     assert r_win["window"]["close_action"] == "tray"
     assert r_win["window"]["tray_notifications"] is False
-    assert client.post("/api/window/show").json()["ok"] is True
+    r_show = client.post("/api/window/show").json()
+    assert r_show["ok"] is True
+    assert r_show["app"] == "unSCAN"
     assert shown_calls == 1
 
     # Update check & prefs
@@ -699,3 +701,19 @@ def test_session_restore_auto_start_branch(tmp_path: Path):
     asyncio.run(run_restore_and_start())
     assert qm2.tasks[0].status == "done"
     assert (tmp_path / "resume_auto_OCR.pdf").exists()
+
+
+def test_wake_existing_instance_ignores_explorer_and_cleans_stale_lock(tmp_path: Path, monkeypatch):
+    from paddle_pdf_ocr import desktop
+
+    lock_path = tmp_path / "instance.json"
+    monkeypatch.setattr(desktop, "default_instance_lock_path", lambda: lock_path)
+
+    # No lock file: must return False even if an Explorer tab titled "unSCAN" exists
+    assert desktop._wake_existing_instance() is False
+
+    # Stale lock file pointing to an unused port: must return False and remove stale lock
+    lock_path.write_text('{"port": 1, "pid": 999999}', encoding="utf-8")
+    assert desktop._wake_existing_instance() is False
+    assert not lock_path.exists()
+

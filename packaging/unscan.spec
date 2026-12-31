@@ -138,8 +138,8 @@ if IS_MAC:
         info_plist={
             "CFBundleName": "unSCAN",
             "CFBundleDisplayName": "unSCAN",
-            "CFBundleShortVersionString": "0.2.0",
-            "CFBundleVersion": "0.2.0",
+            "CFBundleShortVersionString": "0.2.1",
+            "CFBundleVersion": "0.2.1",
             "NSHighResolutionCapable": True,
             "LSMinimumSystemVersion": "12.0",
             "NSAppTransportSecurity": {
